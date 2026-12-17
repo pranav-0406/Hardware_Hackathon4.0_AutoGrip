@@ -1,0 +1,22 @@
+**/wifi_private.h
+*.bin
+*.elf
+__pycache__/
+data/
+*.zip
+
+calibration/
+private-backup/
+reference/OV3660-dashboard.png
+*.o
+*.exe
+!/hardware/pcb-v6/ps01_v6-gerbers.zip
+*.kicad_prl
+*-backups/
+~*.lck
+/Open Camera.url
+/firmware/CameraTest/CameraTest.ino
+.env
+.env.*
+*.pem
+*.key
