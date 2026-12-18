@@ -1,0 +1,8 @@
+arm solids 1, base+arm solids 1 (must be 1), valid True
+volumes cm3: arm 20.84  base 16.94  combined 37.68
+overlap volume arm x base 105.5 mm3 (the intentional 1 mm fuse)
+moving parts at s=10.0 vs arm+base interference mm3: pinion 0.00, rack_finger_A 0.00, rack_finger_B 0.00
+moving parts at s=22.5 vs arm+base interference mm3: pinion 0.00, rack_finger_A 0.00, rack_finger_B 0.00
+moving parts at s=35.0 vs arm+base interference mm3: pinion 0.00, rack_finger_A 0.00, rack_finger_B 0.00
+base in arm frame: x_s -5.2..15.0  y_s -17.6..17.6  z_s -134.5..-60.0 (plate bottom plane is x_s=15)
+print orientation bbox X 164.5  Y 154.5  Z 23.0 mm; min Z -0.00 (must be 0: nothing below the bed)

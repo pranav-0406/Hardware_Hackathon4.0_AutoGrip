@@ -1,0 +1,6 @@
+stand_base_post   33.11 cm3  100.0 x 70.0 x 140.0 mm  (41.1 g solid PLA)
+stand_arm_cradle  6.95 cm3  114.9 x 31.4 x 6.0 mm  (8.6 g solid PLA)
+stand_strap       0.30 cm3  5.0 x 31.4 x 2.0 mm  (0.4 g solid PLA)
+total 50.0 g at 100% PLA; with slicer walls/infill expect roughly 40-60% of that
+lens-side underside of the frame is at 140 mm above the table (POST_H 135 + cap 5); lens module hangs below that
+assembled: base_post x arm interference 0.000 mm3; arm tip frame centre at x=80 mm from the post axis

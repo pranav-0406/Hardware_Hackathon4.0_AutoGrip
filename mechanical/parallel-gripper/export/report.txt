@@ -1,0 +1,14 @@
+base           volume 10.64 cm3  bbox 74.5 x 35.2 x 20.2 mm  (13.2 g PLA solid)
+pinion         volume 1.22 cm3  bbox 21.0 x 21.0 x 7.6 mm  (1.5 g PLA solid)
+rack_finger_A  volume 2.70 cm3  bbox 43.5 x 14.9 x 27.0 mm  (3.4 g PLA solid)
+rack_finger_B  volume 2.70 cm3  bbox 43.5 x 14.9 x 27.0 mm  (3.4 g PLA solid)
+total solid volume 17.26 cm3 = 21.4 g at 100% PLA (slicer infill will be lower)
+  s=10.0 INTERFERENCE pinion x rack_finger_A : 0.284 mm3
+  s=10.0 INTERFERENCE pinion x rack_finger_B : 0.284 mm3
+s=10.0 jaw inner-face gap 1.0 mm (pinion turned -80 deg from home); max pair interference 0.284 mm3
+  s=22.5 INTERFERENCE pinion x rack_finger_A : 0.258 mm3
+  s=22.5 INTERFERENCE pinion x rack_finger_B : 0.258 mm3
+s=22.5 jaw inner-face gap 26.0 mm (pinion turned 0 deg from home); max pair interference 0.258 mm3
+  s=35.0 INTERFERENCE pinion x rack_finger_A : 0.284 mm3
+  s=35.0 INTERFERENCE pinion x rack_finger_B : 0.284 mm3
+s=35.0 jaw inner-face gap 51.0 mm (pinion turned 80 deg from home); max pair interference 0.284 mm3
