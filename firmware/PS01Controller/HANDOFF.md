@@ -1,5 +1,7 @@
 # PS01Controller: engineering handoff (stage 1)
 
+**Current project direction:** A fixed head combines a parallel gripper and a soldering-iron holder. This controller is an earlier software prototype and requires changes to its class mapping, state machine and operator prompts before use in the current workflow. Its existing code and recorded tests describe that earlier implementation.
+
 Status: host-tested software core plus an uncompiled-on-hardware Arduino sketch. Nothing here has run on the board, no model exists, no motor has been driven.
 
 ## Files
@@ -49,7 +51,7 @@ g++ -std=c++11 -Wall -Wextra tools/ps01_host_demo.cpp -o tools/ps01_host_demo.ex
 - PSRAM: AI Thinker modules are commonly 4 MB usable, unverified. The boot event prints `psram_bytes`.
 
 ## Missing inputs
-Servo travel limits, start poses, slew rates, rotation direction, tool-change mechanism and engagement feedback, probe polarity and what it touches, supply specification, destination layout relative to the camera, trained model and its export header.
+Servo travel limits, start poses, slew rates, rotation direction, gripper operation and release feedback, soldering-holder integration, probe polarity and what it touches, supply specification, destination layout relative to the camera, trained model and its export header.
 
 ## One issue for FirmGen
 With S5 on GPIO4, determine whether driving the flash-LED transistor with a 50 Hz servo pulse train is electrically acceptable for the servo input and the LED driver, and whether to move the tool servo to a free GPIO or buffer the LED.

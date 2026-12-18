@@ -11,7 +11,7 @@ The current design uses **one fixed head** with a parallel gripper and a solderi
 | ESP32-CAM | OV3660 CameraWebServer previously streamed at 320 × 240. The working firmware is retained. |
 | Mechanical | The team reports the final gripper and soldering-iron holder STLs have been given for 3D printing. Assembly and physical testing remain to be recorded. |
 | TinyML | Terminal block is the proposed first product. Image collection, training, deployment and board inference are pending. |
-| Controller | The available software prototype uses an older four-class, two-tool workflow. It is not yet adapted to the fixed head or tested with a real model on the board. |
+| Controller | The available software prototype needs to be adapted to the fixed head and tested on the board with a real model. |
 | FirmGen | Board identification and project setup are recorded. Task-list screenshots, iteration history, exported chat and demo video remain pending. |
 
 ## Final mechanical files
@@ -30,14 +30,14 @@ The GMOD serial connections are `G` to ESP32-CAM `GND`, `TX` to `U0R`, and `RX` 
 
 The proposed label for the connector is `terminal_block`, with `empty` for a clear inspection area and `other` for representative unsupported or obstructed scenes. Add other classes when their intended actions are defined. Place the part in a known fixture and collect real ESP32-CAM photos at the final viewing angle. Vary position within the fixture, rotation, lighting and physical samples. Inspect the centre 96 × 96 crop before collecting a full dataset. Reserve separate sessions and, where possible, different parts for testing. About 80 training and 20 testing photos per class is an initial target, not an accuracy guarantee.
 
-**Implementation gap:** [CaptureWiFi.py](tools/CaptureWiFi.py), [PrepareImages.py](tools/PrepareImages.py), the controller and [export validator](tools/CheckEdgeImpulseExport.py) still use `rigid`, `delicate`, `empty` and `other`. They do not yet support `terminal_block`. Update and test them consistently before collecting under the new label or deploying a new model. Preserve existing images and labels.
+**Implementation gap:** [CaptureWiFi.py](tools/CaptureWiFi.py), [PrepareImages.py](tools/PrepareImages.py), the controller and [export validator](tools/CheckEdgeImpulseExport.py) do not yet support `terminal_block`. Update and test their label handling consistently before collecting under the new label or deploying a new model. Preserve existing images and labels.
 
 The intended Edge Impulse workflow is image classification with an image processing block and transfer learning. Start at 96 × 96 RGB, evaluate a compact model and review independent test errors. Export a quantized Arduino library and measure memory and inference time on the actual board. The camera must see the destination after the gripper withdraws for visual release verification.
 
 ## Existing software
 
 - [CameraWebServer](firmware/CameraWebServer) contains the camera source. Wi-Fi credentials belong in private local files.
-- [PS01Controller handoff](firmware/PS01Controller/HANDOFF.md) documents host checks and a no-model compile for the earlier workflow. Its operator-confirmed tool sequence and class mapping do not implement the current fixed-head concept.
+- [PS01Controller handoff](firmware/PS01Controller/HANDOFF.md) documents host checks and a no-model compile. The prototype needs a fixed-head workflow and updated class mapping.
 - [PS01Offline](firmware/PS01Offline) is an earlier serial decision prototype. Neither sketch establishes physical motor or soldering operation.
 - Record real captures in the [session log](TinyML/training/README.md) and physical trials in the [results template](TinyML/results/trials.csv).
 
