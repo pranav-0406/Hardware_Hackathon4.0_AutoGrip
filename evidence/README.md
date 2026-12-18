@@ -24,14 +24,14 @@ Setup screenshots are retained locally for review. The submission still needs th
 |---|---|
 | Effective use of FirmGen | Generated tasks, actual revision after a failure, exported project chat |
 | Technical quality and engineering | Matched crop, independent test set, quantized confusion matrix, memory and timing |
-| Innovation and product thinking | The fixed gripper and soldering holder, connector handling and an intentionally missed drop |
+| Innovation and product thinking | The fixed gripper, screwdriver and soldering iron, connector handling and an intentionally missed drop |
 | Scalability and robustness | New objects, lighting variation, occupied pad, uncertain predictions and recovery |
 | Demonstration and documentation | Continuous board view with visible serial results, BOM, wiring, source and reproduction steps |
 
 ## Suggested 100-second video
 
 - 0–12 s — Show the real FirmGen task list and one change prompted by a test.
-- 12–25 s — Show the camera, marked destination and fixed gripper and soldering holder.
+- 12–25 s — Show the camera, marked destination and fixed gripper, screwdriver and soldering iron.
 - 25–55 s — Show actual offline classification and connector handling. Identify any manual steps.
 - 55–75 s — Film the empty baseline and the correct object appearing after withdrawal.
 - 75–90 s — Deliberately withhold the object. Show HOLD. Show a distractor too.
