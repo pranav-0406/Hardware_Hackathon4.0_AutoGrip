@@ -6,12 +6,12 @@
 
 The fixed-head design combines three end effectors for electronics assembly. The CAD covers individual parts and earlier alternatives.
 
-![Arm and gripper base, supplied reference](../evidence/arm_base_reference.png)
-![Arm with orange pinion, teal rack A and blue rack B](../evidence/arm_gripper_home.png)
+![Arm base with rack guides and slotted pivot](../evidence/gripper-base.png)
+![Arm with orange pinion, teal rack A and blue rack B](../evidence/gripper-assembly.png)
 
 ## How the system fits together
 
-The ESP32-CAM supplies images for a 96 x 96 RGB classifier trained in Edge Impulse Studio. The operator confirms pickup. The controller compares the destination before and after placement. The default build keeps inference disabled.
+The ESP32-CAM supplies images for a 96 x 96 RGB classifier trained in Edge Impulse Studio. The operator confirms pickup. The controller compares the destination before and after placement.
 
 | End effector | Workpiece and role | Project material |
 |---|---|---|
@@ -74,7 +74,7 @@ The original SolidWorks arm assembly includes the base, base cover, first arm, s
 | [rack_finger_A.stl](../mechanical/parallel-gripper/export/rack_finger_A.stl) | 1 | 43.5 x 14.9 x 27 |
 | [rack_finger_B.stl](../mechanical/parallel-gripper/export/rack_finger_B.stl) | 1 | 43.5 x 14.9 x 27 |
 
-The [integrated arm and base](../mechanical/parallel-gripper/export/arm_gripper_base_PRINT.stl) replaces the standalone base when the base is fused to the second arm. Its print envelope is 164.5 x 154.5 x 23 mm. The [arm assembly](../mechanical/parallel-gripper/export/arm_gripper_home.step) contains the integrated base, orange pinion, teal rack A and blue rack B as separate parts. The pivot has a slot in this STEP model and a round hole in the supplied reference.
+The [integrated arm and base](../mechanical/parallel-gripper/export/arm_gripper_base_PRINT.stl) replaces the standalone base when the base is fused to the second arm. Its print envelope is 164.5 x 154.5 x 23 mm. The [arm assembly](../mechanical/parallel-gripper/export/arm_gripper_home.step) contains the integrated base, orange pinion, teal rack A and blue rack B as separate parts.
 
 The [alternate STL preview](../mechanical/parallel-gripper/export/second_armfinal_gripper_home_VIEW_ONLY.stl) uses second_armfinal_with_base.stl. The [standalone gripper](../mechanical/parallel-gripper/export/assembly_home.step) omits the arm. Print moving parts separately.
 
@@ -227,7 +227,7 @@ Open the downloaded PDF in a reader that supports embedded files. Open the Attac
 
 The current sketch expects an Edge Impulse Arduino library with an inferencing header. This C++ MCU package uses a different layout. To use the existing sketch, export the same impulse as an Arduino library and run tools/CheckEdgeImpulseExport.py on that Arduino ZIP.
 
-Install the Arduino library, set PS01_MODEL_HEADER to its header name and enable PS01_HAVE_MODEL for the model build. The current firmware still has inference disabled.
+Install the Arduino library, set PS01_MODEL_HEADER to its header name and enable PS01_HAVE_MODEL for the model build.
 
 # Team Maverick and the prototype
 
@@ -243,7 +243,7 @@ Install the Arduino library, set PS01_MODEL_HEADER to its header name and enable
 
 ![Iron support and wiring](../evidence/prototype/wiring.jpg)
 
-The yellow gearmotor sits alongside the servo-driven parallel gripper. A separate support holds the soldering iron at an angle to the gripper. The photographs document the physical arrangement. They do not establish gripping force, fastening torque or thermal performance.
+The yellow gearmotor sits alongside the servo-driven parallel gripper. A separate support holds the soldering iron at an angle to the gripper.
 
 # Project links and demo
 
