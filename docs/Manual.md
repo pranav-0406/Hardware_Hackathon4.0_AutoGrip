@@ -2,7 +2,8 @@
 
 The arm combines three end effectors for electronics assembly. The parallel gripper moves parts, the screwdriver fastens screws and the soldering iron works on joints. The design brief places all three on a fixed head. The available CAD covers individual parts and earlier alternatives.
 
-![Parallel gripper at its home position, from the project CAD](../evidence/assembly_home_preview.png)
+![Arm and gripper base, supplied reference](../evidence/arm_base_reference.png)
+![Arm with orange pinion, teal rack A and blue rack B](../evidence/arm_gripper_home.png)
 
 ## How the system fits together
 
@@ -64,7 +65,9 @@ The local arm assembly (reference/PS01-sources/arm/Robotic Arm/Assembly.SLDASM) 
 | [rack_finger_A.stl](../mechanical/parallel-gripper/export/rack_finger_A.stl) | 1 | 43.5 x 14.9 x 27 |
 | [rack_finger_B.stl](../mechanical/parallel-gripper/export/rack_finger_B.stl) | 1 | 43.5 x 14.9 x 27 |
 
-The [integrated arm and base](../mechanical/parallel-gripper/export/arm_gripper_base_PRINT.stl) replaces the standalone base when the base is fused to the second arm. Its print envelope is 164.5 x 154.5 x 23 mm. The [STEP assembly](../mechanical/parallel-gripper/export/assembly_home.step) and VIEW_ONLY mesh show part placement. Print the individual moving components separately.
+The [integrated arm and base](../mechanical/parallel-gripper/export/arm_gripper_base_PRINT.stl) replaces the standalone base when the base is fused to the second arm. Its print envelope is 164.5 x 154.5 x 23 mm. The [arm assembly](../mechanical/parallel-gripper/export/arm_gripper_home.step) contains the integrated base, orange pinion, teal rack A and blue rack B as separate parts. The pivot has a slot in this STEP model and a round hole in the supplied reference.
+
+The [alternate STL preview](../mechanical/parallel-gripper/export/second_armfinal_gripper_home_VIEW_ONLY.stl) uses second_armfinal_with_base.stl. The [standalone gripper](../mechanical/parallel-gripper/export/assembly_home.step) omits the arm. Print moving parts separately.
 
 ## Motion and assembly
 

@@ -19,6 +19,12 @@ Start with the [engineering manual](docs/Manual.md) or [printable PDF](docs/PS01
 
 ## Final mechanical files
 
+| Supplied arm and base | Assembled gripper at the 26 mm home gap |
+|---|---|
+| ![Base reference](evidence/arm_base_reference.png) | ![Pinion and both rack fingers on the integrated base](evidence/arm_gripper_home.png) |
+
+Open the [four-part STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) to inspect the orange pinion and the teal and blue rack fingers. A [matching STL preview](mechanical/parallel-gripper/export/arm_gripper_home_VIEW_ONLY.stl) is also available. The STEP arm has a slotted pivot detail where the reference shows a round hole. The [alternate STL preview](mechanical/parallel-gripper/export/second_armfinal_gripper_home_VIEW_ONLY.stl) uses the separate second_armfinal base mesh. Keep moving parts separate for printing.
+
 The final gripper files are in [mechanical/parallel-gripper/export](mechanical/parallel-gripper/export). Printable parts include `base.stl`, `pinion.stl`, `rack_finger_A.stl` and `rack_finger_B.stl`. `arm_gripper_base_PRINT.stl` is a separate exported arm-interface base. Choose the intended assembly before printing. `gripper_assembly_home_VIEW_ONLY.stl` is an assembly preview. STEP models and a camera stand are included.
 
 The separate [holder STL](mechanical/drillholder.STL) is the file identified in the current workspace. Confirm which tool it fits against the actual hardware. The supplied CAD report records pinion-to-rack interference of approximately 0.26–0.28 mm³ at sampled positions. Physical gear motion, tolerances, loads, mounting of all three functions, heated mounting and assembled-arm clearance require verification.
