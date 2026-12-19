@@ -1,23 +1,20 @@
-# AutoGrip PS01 | Vision-guided assembly assistant
+# AutoGrip PS01
 
-AutoGrip is a prototype for PCB Cupid Hardware Hackathon 4.0, problem statement PS01. The intended users are small automation teams and robotics labs.
+**PCB Cupid Hardware Hackathon 4.0 · PS01 · Vision-guided electronics assembly**
 
-The three end effectors are a **parallel gripper for pick and place**, a **screwdriver for fastening** and a **soldering iron for joint work**. The recorded concept uses a fixed head. The final mounting arrangement and combined operation still need physical confirmation.
+[Engineering manual](docs/Manual.md) · [PDF with trained model](docs/PS01-manual.pdf) · [STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) · [PCB schematic](docs/PS01-schematic.pdf) · [Arduino source](firmware/PS01Controller/PS01Controller.ino) · [Evidence](evidence/README.md)
 
-Start with the [engineering manual](docs/Manual.md) or [printable PDF](docs/PS01-manual.pdf). The local source register (`reference/PS01-sources/manifest.csv`) identifies the local copies of downloaded files and recovered sketches. Use the [v6 schematic](docs/PS01-schematic.pdf) and [connector table](hardware/pcb-v6/README.md). **J1 is 5 V. The archived 12 V guide applies to an earlier design.**
+## Problem and approach
 
-## Status
+An arm can complete a programmed pick-and-place movement even when the part never reaches the destination. AutoGrip gives small automation teams and robotics labs a way to compare the intended part with what the camera sees after release.
 
-| Area | Current status |
-|---|---|
-| ESP32-CAM | OV3660 CameraWebServer previously streamed at 320 Ã— 240. The working firmware is retained. |
-| Mechanical | The team reports the final gripper and soldering-iron holder STLs have been given for 3D printing. Assembly and physical testing remain to be recorded. |
-| Screwdriver | Integrated screwdriver function is planned. Its final mounting, drive, power and physical performance remain to be confirmed. |
-| Edge Impulse | Model trained in Edge Impulse Studio. The current controller build has inference disabled. |
-| Controller | Three-label operator-led pick and place is implemented. No trained model is enabled. |
-| FirmGen | Board identification and project setup are recorded. Task-list screenshots, iteration history, exported chat and demo video remain pending. |
+The proposed fixed head combines three end effectors. The **parallel gripper** moves parts, the **screwdriver** fastens terminal screws and the **soldering iron** works on joints. The camera classifies objects in a fixed inspection area. The operator confirms gripper readiness and pickup. The controller requires an empty destination before placement and a matching class after the arm withdraws.
 
-## Final mechanical files
+**Current build.** The camera has streamed 320 × 240 frames. The team trained an Edge Impulse classifier and exported its C++ library. The operator-led decision logic runs in the host demo with simulated inputs. The default ESP32-CAM firmware has inference and actuator outputs disabled. Powered three-tool operation remains unverified.
+
+## Prototype and demo
+
+The 1–2 minute demo video and the hardware and team gallery are pending. The [evidence log](evidence/README.md) distinguishes the available design, camera and training records from physical trials.
 
 | Supplied arm and base | Assembled gripper at the 26 mm home gap |
 |---|---|
@@ -25,38 +22,63 @@ Start with the [engineering manual](docs/Manual.md) or [printable PDF](docs/PS01
 
 Open the [four-part STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) to inspect the orange pinion and the teal and blue rack fingers. A [matching STL preview](mechanical/parallel-gripper/export/arm_gripper_home_VIEW_ONLY.stl) is also available. The STEP arm has a slotted pivot detail where the reference shows a round hole. The [alternate STL preview](mechanical/parallel-gripper/export/second_armfinal_gripper_home_VIEW_ONLY.stl) uses the separate second_armfinal base mesh. Keep moving parts separate for printing.
 
-The final gripper files are in [mechanical/parallel-gripper/export](mechanical/parallel-gripper/export). Printable parts include `base.stl`, `pinion.stl`, `rack_finger_A.stl` and `rack_finger_B.stl`. `arm_gripper_base_PRINT.stl` is a separate exported arm-interface base. Choose the intended assembly before printing. `gripper_assembly_home_VIEW_ONLY.stl` is an assembly preview. STEP models and a camera stand are included.
+## Vision and results
 
-The separate [holder STL](mechanical/drillholder.STL) is the file identified in the current workspace. Confirm which tool it fits against the actual hardware. The supplied CAD report records pinion-to-rack interference of approximately 0.26â€“0.28 mmÂ³ at sampled positions. Physical gear motion, tolerances, loads, mounting of all three functions, heated mounting and assembled-arm clearance require verification.
+| Terminal block | Solder spool | Empty fixture |
+|---|---|---|
+| ![Terminal block camera sample](evidence/edge-impulse/terminal_block.20261219-000250-476269.jpg) | ![Solder spool camera sample](evidence/edge-impulse/solder_spool.20261219-004022-393600.jpg) | ![Empty fixture camera sample](evidence/edge-impulse/empty.20261219-004832-548075.jpg) |
 
-## Hardware and wiring
+The OV3660 image pipeline takes the centre 240 × 240 square and resizes it to 96 × 96 RGB. Three fresh frames must agree, each with a top score of at least 0.85 and a lead of 0.20 over the runner-up. Both object labels identify candidates for placement. Neither authorizes heating or fastening.
 
-The [PCB v6 documentation](hardware/pcb-v6/README.md) includes KiCad source, schematic, layout, Gerbers and connector pinout. Ordered components include an ESP32-CAM, four MG90S servos, one MG995 servo, one BO motor, limit switches, relays and a GMOD USB-to-TTL adapter.
+The [first documented trial without automatic class weighting](evidence/edge-impulse/baseline.png) scored 66.7% on validation and missed all empty frames. A [later int8 run with class weighting](evidence/edge-impulse/validation.png) recorded **94.7% validation accuracy** and **0.32 loss**. The displayed confusion matrix shows 16.7% of empty validation images classified as a spool. This matters because a false spool prediction could block the empty baseline or suggest a successful placement. Independent test accuracy and on-board timing remain unreported.
 
-The GMOD serial connections are `G` to ESP32-CAM `GND`, `TX` to `U0R`, and `RX` to `U0T`. Confirm GMOD TX uses 3.3 V logic, and confirm VBUS voltage and current capability before using it to supply the camera's 5 V pin. Leave IO0 disconnected for normal camera operation. For flashing, connect IO0 to ground during reset, then remove the jumper and reset to run. The PCB v6 J1 input is 5 V. Servo supply capacity, the GPIO4 flash LED conflict, iron supply and thermal isolation remain unresolved.
+[Training record](EdgeImpulse/training/README.md) · [Trained C++ MCU model v1](EdgeImpulse/exports/autogrip-ps01-cpp-mcu-v1-impulse-%231.zip) · [Deployment notes](EdgeImpulse/training/EDGE_IMPULSE_GUIDE.md)
 
-## Edge Impulse image classification
+## Bill of materials and wiring
 
-The [collection guide](EdgeImpulse/training/COLLECTION_QUICKSTART.md) uses `terminal_block`, `solder_spool` and `empty`. Capture, preparation and the export validator use this three-class dataset. Both controller sketches use the same three labels. Review the near-duplicate warnings in the local dataset summary before deployment. A spool prediction cannot authorize heating or verify a joint.
+| Part | Qty | Connection or role |
+|---|---:|---|
+| PS01 PCB v6 | 1 | J1 takes **5 V** and GND on the shared camera and servo rail |
+| AI Thinker ESP32-CAM with OV3660 | 1 | U1, camera and decision controller |
+| MG90S | 4 | Base S1 GPIO13, elbow S3 GPIO15, wrist S4 GPIO2, gripper S5 GPIO4 |
+| MG995 | 1 | Shoulder S2 GPIO14 |
+| 220 µF 50 V capacitors | 2 | C1 and C2 |
+| Probe limit switch | 1 | J5 GPIO12 and GND |
+| GMOD USB-to-TTL adapter | 1 | J9, G to GND, TX to U0R, RX to U0T |
+| Integrated arm base, pinion, rack A and rack B | 1 each | Printed gripper assembly |
+| BO gearmotor, coupler and bit | 1 each planned | Screwdriver concept, drive electronics unresolved |
+| Iron and insulated holder | 1 each planned | Separate thermal control and supply unresolved |
 
-Training is complete in Edge Impulse Studio. The local dataset snapshot contains 65 training and 35 test images. The exact Studio training split and model metrics are unrecorded. The [deployment guide](EdgeImpulse/training/EDGE_IMPULSE_GUIDE.md) describes exporting the trained model as an Arduino library. The controller expects 96 Ã— 96 RGB input. [ModelConfig.h](firmware/PS01Controller/ModelConfig.h) currently sets `PS01_HAVE_MODEL` to 0. The camera must see the destination after the gripper withdraws for visual release verification.
+Servo headers use pin 1 for signal, pin 2 for +5 V and pin 3 for ground. GPIO4 is shared with the camera flash LED. Keep S5 disconnected during camera work. The v6 PCB has no dedicated motor or heater driver. See the [complete pin map and electrical notes](hardware/pcb-v6/README.md).
 
-## Existing software
+## Build the prototype
 
-- [CameraWebServer](firmware/CameraWebServer) contains the camera source. Wi-Fi credentials belong in private local files.
-- [PS01Controller handoff](firmware/PS01Controller/HANDOFF.md) documents host checks and a no-model compile. Both object classes use the parallel gripper in the placement workflow.
-- [PS01Offline](firmware/PS01Offline) is an earlier serial decision prototype. Neither sketch establishes physical gripping, screw driving or soldering operation.
-- Record real captures in the [session log](EdgeImpulse/training/README.md) and physical trials in the [results template](EdgeImpulse/results/trials.csv).
+1. **Open the PCB.** Keep the custom footprints and library tables alongside the [KiCad project](hardware/pcb-v6/ps01_v6.kicad_pro). Review the [schematic source](hardware/pcb-v6/ps01_v6.kicad_sch), [layout source](hardware/pcb-v6/ps01_v6.kicad_pcb), [layout PDF](hardware/pcb-v6/ps01_v6_layout.pdf) and [Gerbers with drills](hardware/pcb-v6/ps01_v6-gerbers.zip). The [DRC report](docs/checks/drc.txt) flags a J5 silkscreen overlap.
+2. **Prepare the arm.** Print the [integrated base](mechanical/parallel-gripper/export/arm_gripper_base_PRINT.stl), [pinion](mechanical/parallel-gripper/export/pinion.stl), [finger A](mechanical/parallel-gripper/export/rack_finger_A.stl) and [finger B](mechanical/parallel-gripper/export/rack_finger_B.stl) separately. Fit the opposing racks teeth inward and centre the pinion at the 26 mm home gap. Use the [mechanical report](mechanical/parallel-gripper/export/report.txt) for clearances. It records small tooth overlaps in CAD.
+3. **Set up the camera.** In Arduino IDE use Arduino-ESP32 3.x, AI Thinker ESP32-CAM, PSRAM and Huge APP. Open [CameraWebServer](firmware/CameraWebServer/CameraWebServer.ino). Copy [the credentials template](firmware/CameraWebServer/wifi_private.h.example) to `wifi_private.h` in that folder and fill it in locally. Close JP3 during reset for flashing, then open it and reset for normal operation. Read the camera address at 115200 baud.
+4. **Collect images.** Follow the [capture guide](EdgeImpulse/training/COLLECTION_QUICKSTART.md). The camera sketch and controller are separate builds. Use [CameraCapture](firmware/CameraCapture/CameraCapture.ino) for serial capture instead of Wi-Fi.
+5. **Build the controller.** Open [PS01Controller.ino](firmware/PS01Controller/PS01Controller.ino) with its companion headers. The default build returns `MODEL_MISSING` and `HOLD` on vision requests. The included export is a C++ MCU library. The current sketch expects an Arduino library export of the same impulse. Follow [the Arduino export steps](EdgeImpulse/training/EDGE_IMPULSE_GUIDE.md) before changing [ModelConfig.h](firmware/PS01Controller/ModelConfig.h).
+6. **Run the placement sequence.** With a model configured, send one command at a time at 115200 baud. Use `s` to classify, `t` to confirm gripper readiness, `p` to confirm pickup, `b` to capture an empty destination and `v` to observe release. Use `e` to latch a software fault and `r` to reset. [ArmSetup](firmware/ArmSetup/ArmSetup.ino) is a separate manual servo sketch. The automatic bench sketches move on startup.
 
-## Next steps
+### Reproduce the decision logic without a board
 
-1. Receive and inspect the printed gripper and holder. Check servo horns, fasteners, arm fit, iron fit and terminal-block dimensions.
-2. Assemble and move the gripper manually. Check gear engagement, friction and jaw alignment before powered testing.
-3. Review and expand the dataset.
-4. Export the trained Edge Impulse model and integrate its Arduino library. Measure offline inference on the board.
-5. Calibrate pick and place, and record successful and failed releases.
-6. Validate the screwdriver's mounting, alignment, drive, power and torque with a prepared fixture. Validate soldering separately, including thermal protection, fume extraction, power and independent inspection or electrical testing of the joint.
+From the repository root in PowerShell with a C++11 compiler available, run
 
-## Hackathon submission
+```powershell
+g++ -std=c++11 -Wall -Wextra tools/ps01_host_demo.cpp -o tools/ps01_host_demo.exe
+.\tools\ps01_host_demo.exe
+```
 
-The public repository includes the project description, source and PCB documentation. The remaining submission materials are a 1â€“2 minute demo video showing FirmGen and the board, screenshots of FirmGen's task list and iteration history, and a reviewed FirmGen chat export. Record actual performance and limitations in the [evidence log](evidence/README.md). Keep credentials, private backups and unreviewed personal information out of the public repository.
+The [host demo](tools/ps01_host_demo.cpp) uses synthetic scores. It exercises both object classes, an occupied destination, missed drops and wrong-class releases. The [controller handoff](firmware/PS01Controller/HANDOFF.md) covers the state machine, tests and event fields.
+
+## FirmGen and design iterations
+
+[![FirmGen project inputs including the schematic and pin map](evidence/firmgen/project-inputs.png)](evidence/firmgen/project-inputs.png)
+
+FirmGen setup included the PS01 schematic, board configuration, README and pin map. The available screenshot records project setup. No generated task list, iteration screenshots or exported chat are available. The [engineering change log](evidence/README.md) links the actual repository revisions separately.
+
+## Current limitations
+
+- The classifier observes a fixed area. It cannot measure coordinates, grip force, screw torque, joint quality or electrical continuity.
+- The [screwdriver tray](mechanical/OmniGrip/04_tray.step), [coupler](mechanical/OmniGrip/06_coupler.step) and [motor envelope](mechanical/OmniGrip/assembly_with_motor_envelope.step) belong to an earlier side-driver concept. The [holder mesh](mechanical/drillholder.STL) has no confirmed tool assignment.
+- Mechanical fit, simultaneous servo current, flash-pin sharing, final iron mounting and heat isolation remain open. The [trial log](EdgeImpulse/results/trials.csv) is a template for measured runs.

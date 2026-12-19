@@ -1,6 +1,6 @@
 # Edge Impulse guide: AutoGrip-PS01
 
-The project model has been trained in Edge Impulse Studio. For deployment of the existing model, start at section 10. Earlier sections describe a repeatable workflow with suggested settings. The counts and hyperparameters are examples. The completed run’s exact configuration and metrics have not been recorded here. Run commands from the project root.
+The project model has been trained in Edge Impulse Studio. For deployment of the existing model, start at section 10. Earlier sections describe a repeatable workflow with suggested settings. The counts and hyperparameters are examples. See the [training record](README.md) for the two Studio validation snapshots. The supplied C++ MCU ZIP differs from the Arduino export used below. Run commands from the project root.
 
 ## 0. Collect and prepare
 1. Close every browser tab streaming from the camera.

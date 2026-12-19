@@ -19,7 +19,7 @@ The vision labels describe objects. A spool is a physical part that can be picke
 
 ## Where to start
 
-Use the [Arduino sketch directory](../firmware), [PCB v6 project](../hardware/pcb-v6), [mechanical exports](../mechanical/parallel-gripper/export) and local source register. The following pages cover the board, arm, tools, Arduino sketches, controller and image pipeline.
+Use the [Arduino sketch directory](../firmware), [PCB v6 project](../hardware/pcb-v6), [mechanical exports](../mechanical/parallel-gripper/export) and [evidence index](../evidence/README.md). The following pages cover the board, arm, tools, Arduino sketches, controller and image pipeline.
 
 # PCB v6 and wiring
 
@@ -54,7 +54,7 @@ Open the [schematic PDF](PS01-schematic.pdf), [board layout PDF](../hardware/pcb
 
 # Arm and parallel gripper
 
-The local arm assembly (reference/PS01-sources/arm/Robotic Arm/Assembly.SLDASM) includes the base, base cover, first arm, second arm, wrist and original Gripper1. Its SG90 models are geometry references. The updated gripper has separate rack fingers and an MG90S pocket.
+The original SolidWorks arm assembly includes the base, base cover, first arm, second arm, wrist and original Gripper1. Its SG90 models are geometry references. The updated gripper has separate rack fingers and an MG90S pocket.
 
 ## Part list for one gripper
 
@@ -158,7 +158,7 @@ The [state machine](../firmware/PS01Controller/Controller.h) allows 60 seconds b
 
 [ModelConfig.h](../firmware/PS01Controller/ModelConfig.h) ships with PS01_HAVE_MODEL set to 0. Vision commands report MODEL_MISSING until a real model is configured. The board adapter reports ACTUATION_DISABLED. The gripper request is a software event. The [servo layer](../firmware/PS01Controller/ServoHal.h) and [calibration slots](../firmware/PS01Controller/Calibration.h) are separate from this decision flow.
 
-# Edge Impulse and source archive
+# Edge Impulse training and results
 
 ## Image pipeline
 
@@ -166,21 +166,56 @@ The OV3660 supplies a 320 x 240 frame. [PrepareImages.py](../tools/PrepareImages
 
 | Class | Training images | Test images |
 |---|---|---|
-| terminal_block | 29 | 12 |
-| solder_spool | 18 | 10 |
+| terminal_block | 50 | 20 |
+| solder_spool | 35 | 10 |
 | empty | 18 | 13 |
-| Total | 65 | 35 |
+| Total | 103 | 43 |
 
-The table describes local files in data/dataset_summary.json. The exact Studio training split is unrecorded. It lists 13 near-duplicate warnings across splits. Trial images stay outside the training and test archives. The three loose terminal-block photos from Downloads are kept in unassigned-images, outside the dataset.
+The local preparation folder contains 146 images. An earlier Studio upload mixed the splits and was discarded. The final Studio split is unconfirmed. The local summary flags 13 near-duplicate pairs between the training and test sets, so fresh empty-fixture images are important for independent evaluation.
 
 1. [Capture WiFi](../Capture%20WiFi.cmd) uses CameraWebServer. [Serial Capture](../Serial%20Capture.cmd) uses CameraCapture. The [collection notes](../EdgeImpulse/training/COLLECTION_QUICKSTART.md) explain class and split selection.
 2. [Prepare Photos](../Prepare%20Photos.cmd) produces data/train-96.zip and data/test-96.zip. The [Edge Impulse guide](../EdgeImpulse/training/EDGE_IMPULSE_GUIDE.md) covers RGB transfer learning and Arduino library export.
-3. Run python tools/CheckEdgeImpulseExport.py with the exported ZIP path. The adapter expects 9216 packed RGB values and three labels. Install the exported Arduino library, set PS01_MODEL_HEADER to its actual header and enable PS01_HAVE_MODEL for a model build.
+3. The trained C++ model is attached to this manual. See page 8 for the package contents and Arduino integration notes.
 
-## Collected references
+## Quantized model results
 
-The local manifest.csv records origin, project path, size and SHA-256 for 70 collected files. The search covered 57,847 files in Downloads and the entry names in 41 ZIP archives. No Arduino sketch was found in Downloads. ArmSetup came from the earlier Documents project and servosweep from the Arduino sketchbook.
+An [earlier run](../evidence/edge-impulse/baseline.png) without automatic class weighting recorded 66.7% validation accuracy and missed every empty frame. With class weighting enabled, the [Studio validation screen](../evidence/edge-impulse/validation.png) shows 94.7% accuracy and 0.32 loss for an int8 MobileNetV1 classifier. Its settings show 40 training cycles, a 0.0005 learning rate and a 20% validation split.
 
-Under reference/PS01-sources, arm contains the original SolidWorks assembly, individual parts, drawings, STL files and STEP inputs. PCB-history keeps earlier KiCad and fabrication ZIPs. The event folder holds the component catalogue, schedule, report and earlier tool-change proposal. The catalogue describes available stock. The active design uses the v6 board and the rack gripper.
+The model classified 83.3% of empty validation frames correctly and labelled the remaining 16.7% as solder spools. Both object classes had 100% recall on that validation split. A false spool prediction can affect the placement decision. These figures describe validation within Studio. Independent test results and measured board runtime are unavailable.
 
-ATC, Grip01, Grip02, ParallelGrip and OmniGrip are earlier mechanical alternatives. Keep each design's parts together. The original CAD scripts may still refer to Downloads. The corresponding local copies are in the arm folder.
+See [the training log](../EdgeImpulse/training/README.md) for the screenshots and [the evidence record](../evidence/README.md) for project history.
+
+# Edge Impulse model attachment
+
+The [AutoGrip-PS01 C++ MCU export](../EdgeImpulse/exports/autogrip-ps01-cpp-mcu-v1-impulse-%231.zip) contains the trained classifier and Edge Impulse inference SDK. The original ZIP is embedded in the PDF.
+
+## Retrieve the model
+
+Open the downloaded PDF in a reader that supports embedded files. Open the Attachments panel, select the ZIP below and choose Save Attachment. If your viewer hides attachments, the same file is available in the local project under EdgeImpulse/exports/.
+
+**autogrip-ps01-cpp-mcu-v1-impulse-#1.zip**
+
+| Export property | Value |
+|---|---|
+| Project | AutoGrip-PS01 |
+| Deployment | Version 1, impulse 1 |
+| Input | Camera image, 96 x 96 pixels |
+| Label order | empty, solder_spool, terminal_block |
+| Format | C++ MCU library with compiled model |
+| Size | 6,391,534 bytes |
+
+## Inside the ZIP
+
+| Path | Contents |
+|---|---|
+| README.txt | Project and integration notes |
+| CMakeLists.txt | CMake build instructions |
+| model-parameters/ | Input dimensions, class names and model settings |
+| edge-impulse-sdk/ | Signal processing and inference code |
+| tflite-model/ | Compiled model source and headers |
+
+## Arduino integration
+
+The current sketch expects an Edge Impulse Arduino library with an inferencing header. This C++ MCU package uses a different layout. To use the existing sketch, export the same impulse as an Arduino library and run tools/CheckEdgeImpulseExport.py on that Arduino ZIP.
+
+Install the Arduino library, set PS01_MODEL_HEADER to its header name and enable PS01_HAVE_MODEL for the model build. The current firmware still has inference disabled.

@@ -1,0 +1,4 @@
+#pragma once
+// Copy this file to wifi_private.h and enter local credentials there.
+const char *ssid = "YOUR_NETWORK";
+const char *password = "YOUR_PASSWORD";
