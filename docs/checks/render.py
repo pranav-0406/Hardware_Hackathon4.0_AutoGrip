@@ -13,6 +13,7 @@ s=Path('docs/Manual.md').read_text()
 print('missing links',[u for u in re.findall(r'\]\((.*?)\)',s) if not (Path('docs')/unquote(u)).exists()])
 c=Canvas('docs/PS01-manual.pdf',pagesize=A4)
 c.setTitle('AutoGrip PS01 | Engineering manual')
+c.setAuthor('Team Maverick | Team 18 | SSN College of Engineering')
 w,h=A4;left=44;span=w-88
 navy='#132E43';teal='#006E67';dark='#213E50'
 def label(x,y,t,n=10,col=navy):
@@ -39,14 +40,15 @@ for i,section in enumerate(re.split('(?m)^# ',s)[1:],1):
    for idx, entry in enumerate(pair):
     alt, path = re.match(r'!\[(.*?)\]\((.*?)\)',entry).groups()
     x = left + idx * (span+10)/2
-    c.drawImage(str(Path('docs')/path),x,y-183,(span-10)/2,183,preserveAspectRatio=True)
-    label(x,y-197,alt,8.5,teal)
-   y-=202;continue
+    c.drawImage(str(Path('docs')/path),x,y-162,(span-10)/2,162,preserveAspectRatio=True)
+    label(x,y-176,alt,8.5,teal)
+   y-=181;continue
   if line.startswith('|'):
    rows=[line]
    while lines and lines[0].startswith('|'):rows.append(lines.pop(0))
    rows=[r.strip('|').split('|') for r in rows if not r.startswith('|---')]
    widths={1:[.24,.37,.39],2:[.15,.32,.53],3:[.52,.1,.38],4:[.29,.71],5:[.24,.76],6:[.16,.84] if len(rows[0])==2 else [.21,.41,.38],7:[.42,.29,.29],8:[.36,.64]}[i]
+   if i==1 and len(rows[0])==2: widths=[.35,.65]
    item=Table([[para(cell.strip(),10.2,j==0 or k==0,'#FFFFFF' if j==0 else navy) for k,cell in enumerate(row)] for j,row in enumerate(rows)],[span*u for u in widths])
    item.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),color(navy)),('ROWBACKGROUNDS',(0,1),(-1,-1),[color('#E9F4F3'),color('#F5F8FA')]),('VALIGN',(0,0),(-1,-1),'MIDDLE'),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
   else:item=para(line,10.8 if i in (1,3,7,8) else 11.4)

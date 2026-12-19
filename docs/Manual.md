@@ -1,13 +1,13 @@
 # AutoGrip PS01
 
-The arm combines three end effectors for electronics assembly. The parallel gripper moves parts, the screwdriver fastens screws and the soldering iron works on joints. The design brief places all three on a fixed head. The available CAD covers individual parts and earlier alternatives.
+The fixed-head design combines three end effectors for electronics assembly. The CAD covers individual parts and earlier alternatives.
 
 ![Arm and gripper base, supplied reference](../evidence/arm_base_reference.png)
 ![Arm with orange pinion, teal rack A and blue rack B](../evidence/arm_gripper_home.png)
 
 ## How the system fits together
 
-The ESP32-CAM supplies the image. The team trained a classifier in Edge Impulse Studio. The controller expects 96 x 96 RGB images and currently has inference disabled. The controller records the expected object and compares the destination before and after placement. An operator confirms gripper readiness and pickup.
+The ESP32-CAM supplies images for a 96 x 96 RGB classifier trained in Edge Impulse Studio. The operator confirms pickup. The controller compares the destination before and after placement. The default build keeps inference disabled.
 
 | End effector | Workpiece and role | Project material |
 |---|---|---|
@@ -15,11 +15,16 @@ The ESP32-CAM supplies the image. The team trained a classifier in Edge Impulse 
 | Screwdriver | Align the bit with a terminal screw and fasten it | BO motor tray and coupler concept |
 | Soldering iron | Position the tip at a prepared joint | Holder reference and mechanical requirements |
 
-The vision labels describe objects. A spool is a physical part that can be picked up. Detecting one supplies no information about the iron temperature or a joint. Fastening and soldering remain separate operations.
+## Team Maverick | Team 18
 
-## Where to start
+**SSN College of Engineering**
 
-Use the [Arduino sketch directory](../firmware), [PCB v6 project](../hardware/pcb-v6), [mechanical exports](../mechanical/parallel-gripper/export) and [evidence index](../evidence/README.md). The following pages cover the board, arm, tools, Arduino sketches, controller and image pipeline.
+| Team member | Department |
+|---|---|
+| Eeshwaranath M | Mechanical Engineering |
+| Kamalesh B | Mechanical Engineering |
+| Shriram S Syam | Electrical and Electronics Engineering |
+| Pranav C K | Information Technology |
 
 # PCB v6 and wiring
 

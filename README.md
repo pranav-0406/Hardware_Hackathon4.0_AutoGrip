@@ -1,8 +1,19 @@
 # AutoGrip PS01
 
-**PCB Cupid Hardware Hackathon 4.0 · PS01 · Vision-guided electronics assembly**
+**PCB Cupid Hardware Hackathon 4.0 Â· PS01 Â· Vision-guided electronics assembly**
 
-[Engineering manual](docs/Manual.md) · [PDF with trained model](docs/PS01-manual.pdf) · [STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) · [PCB schematic](docs/PS01-schematic.pdf) · [Arduino source](firmware/PS01Controller/PS01Controller.ino) · [Evidence](evidence/README.md)
+[Engineering manual](docs/Manual.md) Â· [PDF with trained model](docs/PS01-manual.pdf) Â· [STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) Â· [PCB schematic](docs/PS01-schematic.pdf) Â· [Arduino source](firmware/PS01Controller/PS01Controller.ino) Â· [Evidence](evidence/README.md)
+
+## Team Maverick | Team 18
+
+**SSN College of Engineering**
+
+| Team member | Department |
+|---|---|
+| Eeshwaranath M | Mechanical Engineering |
+| Kamalesh B | Mechanical Engineering |
+| Shriram S Syam | Electrical and Electronics Engineering |
+| Pranav C K | Information Technology |
 
 ## Problem and approach
 
@@ -10,11 +21,11 @@ An arm can complete a programmed pick-and-place movement even when the part neve
 
 The proposed fixed head combines three end effectors. The **parallel gripper** moves parts, the **screwdriver** fastens terminal screws and the **soldering iron** works on joints. The camera classifies objects in a fixed inspection area. The operator confirms gripper readiness and pickup. The controller requires an empty destination before placement and a matching class after the arm withdraws.
 
-**Current build.** The camera has streamed 320 × 240 frames. The team trained an Edge Impulse classifier and exported its C++ library. The operator-led decision logic runs in the host demo with simulated inputs. The default ESP32-CAM firmware has inference and actuator outputs disabled. Powered three-tool operation remains unverified.
+**Current build.** The camera has streamed 320 Ã— 240 frames. The team trained an Edge Impulse classifier and exported its C++ library. The operator-led decision logic runs in the host demo with simulated inputs. The default ESP32-CAM firmware has inference and actuator outputs disabled. Powered three-tool operation remains unverified.
 
 ## Prototype and demo
 
-The 1–2 minute demo video and the hardware and team gallery are pending. The [evidence log](evidence/README.md) distinguishes the available design, camera and training records from physical trials.
+The 1â€“2 minute demo video and the hardware and team gallery are pending. The [evidence log](evidence/README.md) distinguishes the available design, camera and training records from physical trials.
 
 | Supplied arm and base | Assembled gripper at the 26 mm home gap |
 |---|---|
@@ -28,11 +39,11 @@ Open the [four-part STEP assembly](mechanical/parallel-gripper/export/arm_grippe
 |---|---|---|
 | ![Terminal block camera sample](evidence/edge-impulse/terminal_block.20261219-000250-476269.jpg) | ![Solder spool camera sample](evidence/edge-impulse/solder_spool.20261219-004022-393600.jpg) | ![Empty fixture camera sample](evidence/edge-impulse/empty.20261219-004832-548075.jpg) |
 
-The OV3660 image pipeline takes the centre 240 × 240 square and resizes it to 96 × 96 RGB. Three fresh frames must agree, each with a top score of at least 0.85 and a lead of 0.20 over the runner-up. Both object labels identify candidates for placement. Neither authorizes heating or fastening.
+The OV3660 image pipeline takes the centre 240 Ã— 240 square and resizes it to 96 Ã— 96 RGB. Three fresh frames must agree, each with a top score of at least 0.85 and a lead of 0.20 over the runner-up. Both object labels identify candidates for placement. Neither authorizes heating or fastening.
 
 The [first documented trial without automatic class weighting](evidence/edge-impulse/baseline.png) scored 66.7% on validation and missed all empty frames. A [later int8 run with class weighting](evidence/edge-impulse/validation.png) recorded **94.7% validation accuracy** and **0.32 loss**. The displayed confusion matrix shows 16.7% of empty validation images classified as a spool. This matters because a false spool prediction could block the empty baseline or suggest a successful placement. Independent test accuracy and on-board timing remain unreported.
 
-[Training record](EdgeImpulse/training/README.md) · [Trained C++ MCU model v1](EdgeImpulse/exports/autogrip-ps01-cpp-mcu-v1-impulse-%231.zip) · [Deployment notes](EdgeImpulse/training/EDGE_IMPULSE_GUIDE.md)
+[Training record](EdgeImpulse/training/README.md) Â· [Trained C++ MCU model v1](EdgeImpulse/exports/autogrip-ps01-cpp-mcu-v1-impulse-%231.zip) Â· [Deployment notes](EdgeImpulse/training/EDGE_IMPULSE_GUIDE.md)
 
 ## Bill of materials and wiring
 
@@ -42,7 +53,7 @@ The [first documented trial without automatic class weighting](evidence/edge-imp
 | AI Thinker ESP32-CAM with OV3660 | 1 | U1, camera and decision controller |
 | MG90S | 4 | Base S1 GPIO13, elbow S3 GPIO15, wrist S4 GPIO2, gripper S5 GPIO4 |
 | MG995 | 1 | Shoulder S2 GPIO14 |
-| 220 µF 50 V capacitors | 2 | C1 and C2 |
+| 220 ÂµF 50 V capacitors | 2 | C1 and C2 |
 | Probe limit switch | 1 | J5 GPIO12 and GND |
 | GMOD USB-to-TTL adapter | 1 | J9, G to GND, TX to U0R, RX to U0T |
 | Integrated arm base, pinion, rack A and rack B | 1 each | Printed gripper assembly |
