@@ -24,4 +24,6 @@ These links identify Git commits. They do not represent FirmGen task history.
 
 ## Physical build and walkthrough
 
-The team gallery and YouTube demo are pending. The [trial sheet](../EdgeImpulse/results/trials.csv) is available for physical results. The CAD images and classifier samples above are separate from the hardware photographs.
+[Project website](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/) · [Team](prototype/team.jpg) · [Workbench](prototype/workbench.jpg) · [Arm](prototype/arm.jpg) · [Tool head](prototype/tool-head.jpg) · [Wiring](prototype/wiring.jpg)
+
+The YouTube demo is pending. The [trial sheet](../EdgeImpulse/results/trials.csv) is available for physical results. The CAD images and classifier samples above are separate from the hardware photographs.

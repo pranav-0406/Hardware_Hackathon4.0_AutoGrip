@@ -1,5 +1,7 @@
 # AutoGrip PS01
 
+[Project website](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/)
+
 The fixed-head design combines three end effectors for electronics assembly. The CAD covers individual parts and earlier alternatives.
 
 ![Arm and gripper base, supplied reference](../evidence/arm_base_reference.png)
@@ -224,3 +226,19 @@ Open the downloaded PDF in a reader that supports embedded files. Open the Attac
 The current sketch expects an Edge Impulse Arduino library with an inferencing header. This C++ MCU package uses a different layout. To use the existing sketch, export the same impulse as an Arduino library and run tools/CheckEdgeImpulseExport.py on that Arduino ZIP.
 
 Install the Arduino library, set PS01_MODEL_HEADER to its header name and enable PS01_HAVE_MODEL for the model build. The current firmware still has inference disabled.
+
+# Team Maverick and the prototype
+
+![Team 18 from SSN College of Engineering with AutoGrip](../evidence/prototype/team.jpg)
+
+![ESP32-CAM stand, controller PCB and assembled arm](../evidence/prototype/workbench.jpg)
+
+# Three end effectors
+
+![Side view of the arm](../evidence/prototype/arm.jpg)
+
+![BO motor and gripper](../evidence/prototype/tool-head.jpg)
+
+![Iron support and wiring](../evidence/prototype/wiring.jpg)
+
+The yellow gearmotor sits alongside the servo-driven parallel gripper. A separate support holds the soldering iron at an angle to the gripper. The photographs document the physical arrangement. They do not establish gripping force, fastening torque or thermal performance.

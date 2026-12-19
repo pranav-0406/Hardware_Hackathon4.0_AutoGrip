@@ -2,7 +2,9 @@
 
 **PCB Cupid Hardware Hackathon 4.0 · PS01 · Vision-guided electronics assembly**
 
-[Engineering manual](docs/Manual.md) · [PDF with trained model](docs/PS01-manual.pdf) · [STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) · [PCB schematic](docs/PS01-schematic.pdf) · [Arduino source](firmware/PS01Controller/PS01Controller.ino) · [Evidence](evidence/README.md)
+[Project website](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/) · [Engineering manual](docs/Manual.md) · [PDF with trained model](docs/PS01-manual.pdf) · [STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) · [PCB schematic](docs/PS01-schematic.pdf) · [Arduino source](firmware/PS01Controller/PS01Controller.ino) · [Evidence](evidence/README.md)
+
+![Team Maverick with the AutoGrip prototype](evidence/prototype/team.jpg)
 
 ## Team Maverick | Team 18
 
@@ -25,7 +27,15 @@ The proposed fixed head combines three end effectors. The **parallel gripper** m
 
 ## Prototype and demo
 
-The 1–2 minute demo video and the hardware and team gallery are pending. The [evidence log](evidence/README.md) distinguishes the available design, camera and training records from physical trials.
+![AutoGrip workbench with ESP32-CAM, controller PCB and three-tool arm](evidence/prototype/workbench.jpg)
+
+| Side view of the arm | BO motor and gripper | Iron support and wiring |
+|---|---|---|
+| ![Arm](evidence/prototype/arm.jpg) | ![Tool head](evidence/prototype/tool-head.jpg) | ![Wiring](evidence/prototype/wiring.jpg) |
+
+The photographs show the assembled prototype. See the [evidence log](evidence/README.md) for the build records. The demonstration video is pending.
+
+## Mechanical design
 
 | Supplied arm and base | Assembled gripper at the 26 mm home gap |
 |---|---|

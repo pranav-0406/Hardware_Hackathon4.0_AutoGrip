@@ -9,7 +9,9 @@ from xml.sax.saxutils import escape
 from urllib.parse import unquote
 import pypdfium2 as pdf
 from PIL import Image
-s=Path('docs/Manual.md').read_text()
+s=Path('docs/Manual.md').read_text(encoding='utf8')
+website=re.search(r'\[Project website\]\((https://[^)]+)\)',s).group(1)
+s=s.replace('[Project website]('+website+')','')
 print('missing links',[u for u in re.findall(r'\]\((.*?)\)',s) if not (Path('docs')/unquote(u)).exists()])
 c=Canvas('docs/PS01-manual.pdf',pagesize=A4)
 c.setTitle('AutoGrip PS01 | Engineering manual')
@@ -28,8 +30,36 @@ for i,section in enumerate(re.split('(?m)^# ',s)[1:],1):
  label(left,799,'AUTOGRIP    /    PS01                                      ENGINEERING MANUAL',9,teal)
  label(w-96,799,'19 DEC 26',9,teal)
  c.setStrokeColor(color('#A4C5C6'));c.line(left,785,w-left,785);c.line(left,47,w-left,47)
- label(left,26,'PCB CUPID    /    HARDWARE HACKATHON 4.0',8,teal);label(w-86,26,'0%d   /   08'%i,9)
+ label(left,26,'PCB CUPID    /    HARDWARE HACKATHON 4.0',8,teal);label(w-86,26,'%02d   /   10'%i,9)
  label(left,747,title,25);y=726
+ label(left+194,26,website,8,teal)
+ c.linkURL(website,(left+192,20,w-98,40),relative=0)
+ if i in (9,10):
+  photos=re.findall(r'!\[(.*?)\]\((.*?)\)',section)
+  for j,(alt,path) in enumerate(photos):
+   if i==9:
+    x,top,pw,ph=left,720-327*j,span,span*9/16
+   else:
+    pw=(span-20)/3
+    x,top,ph=left+j*(pw+10),720,pw*16/9
+   c.drawImage(str(Path("docs")/path),x,top-ph,pw,ph,preserveAspectRatio=True)
+   label(x,top-ph-17,alt,9,teal)
+  if i==10:
+   note=para(lines[-1].strip() or section.strip().splitlines()[-1])
+   _,nh=note.wrap(span,170)
+   note.drawOn(c,left,372-nh)
+   from reportlab.graphics.barcode import qr
+   from reportlab.graphics.shapes import Drawing
+   from reportlab.graphics import renderPDF
+   widget=qr.QrCodeWidget(website,barWidth=122,barHeight=122)
+   drawing=Drawing(122,122)
+   drawing.add(widget)
+   renderPDF.draw(drawing,c,left,112)
+   label(left+136,194,'Explore AutoGrip online',18)
+   label(left+136,168,'Scan or click to open the project website.',11,teal)
+   c.linkURL(website,(left,110,w-left,238),relative=0)
+  c.showPage()
+  continue
  while lines:
   line=lines.pop(0)
   if not line:continue
@@ -67,9 +97,9 @@ buffer=BytesIO()
 writer.write(buffer)
 result=PdfReader(BytesIO(buffer.getvalue()))
 assert result.attachments[archive.name][0]==archive.read_bytes()
-assert len(result.pages)==8
+assert len(result.pages)==10
 manual.write_bytes(buffer.getvalue())
-a=pdf.PdfDocument('docs/PS01-manual.pdf');out=Image.new('RGB',(800,570),'#ddd')
+a=pdf.PdfDocument('docs/PS01-manual.pdf');out=Image.new('RGB',(800,855),'#ddd')
 for i,page in enumerate(a):
  im=page.render(scale=.33).to_pil();out.paste(im,(i%4*200,i//4*285))
 out.save('docs/checks/pages.png')
