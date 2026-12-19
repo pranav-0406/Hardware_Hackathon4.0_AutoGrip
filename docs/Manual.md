@@ -1,0 +1,183 @@
+# AutoGrip PS01
+
+The arm combines three end effectors for electronics assembly. The parallel gripper moves parts, the screwdriver fastens screws and the soldering iron works on joints. The design brief places all three on a fixed head. The available CAD covers individual parts and earlier alternatives.
+
+![Parallel gripper at its home position, from the project CAD](../evidence/assembly_home_preview.png)
+
+## How the system fits together
+
+The ESP32-CAM supplies the image. The team trained a classifier in Edge Impulse Studio. The controller expects 96 x 96 RGB images and currently has inference disabled. The controller records the expected object and compares the destination before and after placement. An operator confirms gripper readiness and pickup.
+
+| End effector | Workpiece and role | Project material |
+|---|---|---|
+| Parallel gripper | Move a terminal block or spool between fixtures | Rack and pinion CAD, arm base and placement logic |
+| Screwdriver | Align the bit with a terminal screw and fasten it | BO motor tray and coupler concept |
+| Soldering iron | Position the tip at a prepared joint | Holder reference and mechanical requirements |
+
+The vision labels describe objects. A spool is a physical part that can be picked up. Detecting one supplies no information about the iron temperature or a joint. Fastening and soldering remain separate operations.
+
+## Where to start
+
+Use the [Arduino sketch directory](../firmware), [PCB v6 project](../hardware/pcb-v6), [mechanical exports](../mechanical/parallel-gripper/export) and local source register. The following pages cover the board, arm, tools, Arduino sketches, controller and image pipeline.
+
+# PCB v6 and wiring
+
+The [KiCad project](../hardware/pcb-v6/ps01_v6.kicad_pro) contains a two-layer, 95.1 x 72.1 mm controller board with 1.6 mm nominal thickness. Keep the symbol library, footprint folder and both library tables with the project.
+
+**J1 takes 5 V.** The historical Downloads wiring guide shows a 12 V input with a buck converter. That circuit differs from v6, where J1 feeds the camera and servo rail directly.
+
+## Connector map
+
+| Header | Function | Signal or numbered pad order |
+|---|---|---|
+| S1 | Base, MG90S | GPIO13 |
+| S2 | Shoulder, MG995 | GPIO14 |
+| S3 | Elbow, MG90S | GPIO15 |
+| S4 | Wrist, MG90S | GPIO2 |
+| S5 | Gripper, MG90S | GPIO4, shared with the camera flash LED |
+| J1 | Board input | +5 V, GND |
+| J5 | Probe switch | GPIO12, GND |
+| JP3 | Boot jumper | IO0, GND |
+| J8 | GM007 serial | GPIO3, GPIO1, GND |
+| J9 | GMOD USB to TTL | NC, GND, GPIO1, GPIO3, NC |
+
+S1 through S5 use signal, +5 V and ground on pins 1, 2 and 3. U1 carries the ESP32-CAM. C1 and C2 are each specified as 220 uF, 50 V. The servo models listed here are the planned fit.
+
+## Serial and camera connections
+
+The project wiring pairs GMOD G with GND, TX with U0R and RX with U0T. JP3 pulls IO0 low at reset for flashing. Normal camera operation uses the jumper open. The camera uses IO0 for its clock. The project reserves GPIO4 for the flash during camera work and leaves S5 disconnected in that mode.
+
+## Drawing and fabrication files
+
+Open the [schematic PDF](PS01-schematic.pdf), [board layout PDF](../hardware/pcb-v6/ps01_v6_layout.pdf), [editable schematic](../hardware/pcb-v6/ps01_v6.kicad_sch), [PCB layout](../hardware/pcb-v6/ps01_v6.kicad_pcb) or [Gerbers and drills](../hardware/pcb-v6/ps01_v6-gerbers.zip). The connector list contains no dedicated heater or screwdriver motor output.
+
+# Arm and parallel gripper
+
+The local arm assembly (reference/PS01-sources/arm/Robotic Arm/Assembly.SLDASM) includes the base, base cover, first arm, second arm, wrist and original Gripper1. Its SG90 models are geometry references. The updated gripper has separate rack fingers and an MG90S pocket.
+
+## Part list for one gripper
+
+| File in mechanical/parallel-gripper/export | Qty | Nominal envelope in mm |
+|---|---|---|
+| [base.stl](../mechanical/parallel-gripper/export/base.stl) | 1 | 74.5 x 35.2 x 20.2 |
+| [pinion.stl](../mechanical/parallel-gripper/export/pinion.stl) | 1 | 21 x 21 x 7.6 |
+| [rack_finger_A.stl](../mechanical/parallel-gripper/export/rack_finger_A.stl) | 1 | 43.5 x 14.9 x 27 |
+| [rack_finger_B.stl](../mechanical/parallel-gripper/export/rack_finger_B.stl) | 1 | 43.5 x 14.9 x 27 |
+
+The [integrated arm and base](../mechanical/parallel-gripper/export/arm_gripper_base_PRINT.stl) replaces the standalone base when the base is fused to the second arm. Its print envelope is 164.5 x 154.5 x 23 mm. The [STEP assembly](../mechanical/parallel-gripper/export/assembly_home.step) and VIEW_ONLY mesh show part placement. Print the individual moving components separately.
+
+## Motion and assembly
+
+1. Use the base as the datum. Its pocket locates the servo, with the shaft perpendicular to the rack plane.
+2. Place fingers A and B in opposite guides, teeth facing the central pinion. Centre the jaws using the 26 mm home gap in the assembly model.
+3. Align the 12-tooth pinion with both racks. Rotation translates the fingers equally in opposite directions. The CAD uses module 1.5 and 25 mm of travel per finger.
+4. The [geometry report](../mechanical/parallel-gripper/export/report.txt) lists 1, 26 and 51 mm jaw gaps at relative pinion angles of -80, 0 and +80 degrees. These are CAD positions. The report also records 0.258 to 0.284 cubic mm of tooth overlap per rack.
+
+## Camera support
+
+The stand uses one each of stand_base_post.stl, stand_arm_cradle.stl and stand_strap.stl. The [stand report](../mechanical/parallel-gripper/export/camera_stand_report.txt) places the lens-side frame underside 140 mm above the table. The lens hangs below that plane.
+
+# Screwdriver and soldering iron
+
+## Screwdriver
+
+The screwdriver serves the fastening step. Its mechanical chain runs from a BO geared motor through a shaft coupler to the driver bit. The [OmniGrip design notes](../mechanical/OmniGrip/README.md) describe a side-mounted concept. The rack gripper uses a different base, so the OmniGrip dimensions apply only to that concept.
+
+| Reference component | Function and design detail |
+|---|---|
+| [04_tray.step](../mechanical/OmniGrip/04_tray.step) | Supports a nominal 23 x 65 x 23 mm straight gearbox |
+| [06_coupler.step](../mechanical/OmniGrip/06_coupler.step) | Couples the double-D shaft to a quarter-inch hex bit |
+| [Motor envelope](../mechanical/OmniGrip/assembly_with_motor_envelope.step) | Shows the motor relative to the original jaw assembly |
+| [drillholder.STL](../mechanical/drillholder.STL) | Separate holder mesh, 20 x 8 x 8 model units. Tool assignment is undocumented. |
+
+The side-driver concept puts the bit axis 45 mm from the jaw centre in wrist coordinates. This offset rotates with the wrist. The concept lists a 25 mm bit and two radial M3 retaining screws. The files do not establish a final motor driver, drive voltage, fastening torque or a combined mount.
+
+## Soldering iron
+
+The iron is the third end effector. Its function is to bring a heated tip to the intended terminal while the workpiece remains fixed. Its useful reference point is the tip, which differs from both the jaw centre and the screwdriver axis.
+
+The project notes report that a holder was sent for printing. The collected sources do not identify a dedicated iron holder by filename. The generic drillholder mesh is retained separately. No clamp diameter, tool offset, heater supply, temperature controller or thermal isolation specification is assigned to that mesh.
+
+## Scope of the controller
+
+The Arduino controller handles visual classification and operator-confirmed placement. It has no command for bit rotation, applied torque, heater power or temperature. The three object classes cannot determine screw tightness, electrical continuity or solder quality.
+
+# Arduino sketch guide
+
+Each sketch is a separate Arduino program. Open its matching .ino file with the companion headers in the same folder. The project uses the AI Thinker ESP32-CAM profile, Arduino-ESP32 3.x and a 115200 baud serial console for the controller. The recorded local board identifier is ps01:esp32:esp32cam:PartitionScheme=huge_app.
+
+## Camera and controller programs
+
+| Sketch | What it does |
+|---|---|
+| [CameraWebServer](../firmware/CameraWebServer/CameraWebServer.ino) | Streams QVGA images over Wi-Fi. board_config.h selects AI Thinker. The local wifi_private.h supplies ssid and password. |
+| [CameraCapture](../firmware/CameraCapture/CameraCapture.ino) | Accepts SNAP followed by a newline. Returns JPEG, a byte count and the binary payload from a converted RGB565 frame. |
+| [CameraRGBTest](../firmware/CameraRGBTest/CameraRGBTest.ino) | Captures QVGA JPEGs, flashes GPIO4 and prints frame size about every two seconds. |
+| [PS01Controller](../firmware/PS01Controller/PS01Controller.ino) | Main three-class controller with operator checkpoints, frame voting and serial event logs. |
+| [PS01Offline](../firmware/PS01Offline/PS01Offline.ino) | Compact three-class s/b/v/r workflow. Requires the exported inference library at compile time. |
+| [AutoGrip](../firmware/AutoGrip/AutoGrip.ino) | Historical serial preview for rigid and delicate objects. CameraTest is an empty placeholder. |
+
+## Servo programs
+
+| Sketch | Behaviour on startup and input |
+|---|---|
+| [ArmSetup](../firmware/ArmSetup/ArmSetup.ino) | Waits for a line. Select 1 to 5 at 1500 us. + and - adjust by 20 us within 1300 to 1700 us. x detaches and s reads J5. |
+| [servosweep](../firmware/servosweep/servosweep.ino) | Automatically repeats 1500, 1000 and 2000 us on GPIO13 at 1.5 second intervals. |
+| [ServoTest](../firmware/ServoTest/ServoTest.ino) | Automatically initializes five channels at 45 degrees and sweeps each to 135 degrees once. |
+| [FiveAxisPose](../firmware/FiveAxisPose/FiveAxisPose.ino) | ESP32Servo sketch from sketch_dec19a. Homes at 90 degrees and loops through constrained poses with two axes moving at once. |
+
+The automatic programs begin moving on startup. Their constants describe bench demonstrations. They do not supply calibrated limits for the assembled arm.
+
+# Three-label controller
+
+The [vision code](../firmware/PS01Controller/Vision.h) maps scores by label name. Each frame must contain all three names exactly once. The top score must reach 0.85 and lead the next by at least 0.20. Three fresh, distinct frames must agree. Invalid values, a missing model or disagreement result in HOLD.
+
+| Model label | Source decision | Destination interpretation |
+|---|---|---|
+| terminal_block | CONFIRMED_TERMINAL_BLOCK | Matches a selected terminal block |
+| solder_spool | CONFIRMED_SOLDER_SPOOL | Matches a selected spool |
+| empty | HOLD at source | Required baseline before placement |
+
+## Operator sequence
+
+| Input | Controller response |
+|---|---|
+| s | Classify the source. Either object selects the parallel gripper for placement. |
+| t | Record operator confirmation that the gripper is ready. |
+| p | Record operator confirmation that the part has been picked up. |
+| b | Observe the destination before release. Only empty advances the cycle. |
+| v | After withdrawal, the expected object gives RELEASE_OBSERVED. An empty view gives MISSED_DROP and a different object gives WRONG_CLASS. |
+| e / r | e latches a software fault. r resets the cycle and clears the latch. |
+
+The [state machine](../firmware/PS01Controller/Controller.h) allows 60 seconds between steps by default. Serial EVT records carry the cycle number, command, decision, reason, expected and observed labels, probe and actuator status. A matching view establishes visual presence only.
+
+## Model and actuator boundaries
+
+[ModelConfig.h](../firmware/PS01Controller/ModelConfig.h) ships with PS01_HAVE_MODEL set to 0. Vision commands report MODEL_MISSING until a real model is configured. The board adapter reports ACTUATION_DISABLED. The gripper request is a software event. The [servo layer](../firmware/PS01Controller/ServoHal.h) and [calibration slots](../firmware/PS01Controller/Calibration.h) are separate from this decision flow.
+
+# Edge Impulse and source archive
+
+## Image pipeline
+
+The OV3660 supplies a 320 x 240 frame. [PrepareImages.py](../tools/PrepareImages.py) crops the centre square from x=40 through 279 and y=0 through 239. Nearest-neighbour resizing produces 96 x 96 RGB input. The controller uses the same pixel centres.
+
+| Class | Training images | Test images |
+|---|---|---|
+| terminal_block | 29 | 12 |
+| solder_spool | 18 | 10 |
+| empty | 18 | 13 |
+| Total | 65 | 35 |
+
+The table describes local files in data/dataset_summary.json. The exact Studio training split is unrecorded. It lists 13 near-duplicate warnings across splits. Trial images stay outside the training and test archives. The three loose terminal-block photos from Downloads are kept in unassigned-images, outside the dataset.
+
+1. [Capture WiFi](../Capture%20WiFi.cmd) uses CameraWebServer. [Serial Capture](../Serial%20Capture.cmd) uses CameraCapture. The [collection notes](../EdgeImpulse/training/COLLECTION_QUICKSTART.md) explain class and split selection.
+2. [Prepare Photos](../Prepare%20Photos.cmd) produces data/train-96.zip and data/test-96.zip. The [Edge Impulse guide](../EdgeImpulse/training/EDGE_IMPULSE_GUIDE.md) covers RGB transfer learning and Arduino library export.
+3. Run python tools/CheckEdgeImpulseExport.py with the exported ZIP path. The adapter expects 9216 packed RGB values and three labels. Install the exported Arduino library, set PS01_MODEL_HEADER to its actual header and enable PS01_HAVE_MODEL for a model build.
+
+## Collected references
+
+The local manifest.csv records origin, project path, size and SHA-256 for 70 collected files. The search covered 57,847 files in Downloads and the entry names in 41 ZIP archives. No Arduino sketch was found in Downloads. ArmSetup came from the earlier Documents project and servosweep from the Arduino sketchbook.
+
+Under reference/PS01-sources, arm contains the original SolidWorks assembly, individual parts, drawings, STL files and STEP inputs. PCB-history keeps earlier KiCad and fabrication ZIPs. The event folder holds the component catalogue, schedule, report and earlier tool-change proposal. The catalogue describes available stock. The active design uses the v6 board and the rack gripper.
+
+ATC, Grip01, Grip02, ParallelGrip and OmniGrip are earlier mechanical alternatives. Keep each design's parts together. The original CAD scripts may still refer to Downloads. The corresponding local copies are in the arm folder.

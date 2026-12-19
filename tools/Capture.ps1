@@ -1,7 +1,7 @@
 param(
   [Parameter(Mandatory)][ValidatePattern('^COM[0-9]+$')][string]$Port,
-  [Parameter(Mandatory)][ValidateSet('empty','rigid','delicate','other')][string]$Label,
-  [ValidateSet('train','test')][string]$Split='train'
+  [Parameter(Mandatory)][ValidateSet('terminal_block','solder_spool','empty')][string]$Label,
+  [ValidateSet('trial','train','test')][string]$Split='trial'
 )
 $ErrorActionPreference='Stop'
 $folder=Join-Path $PSScriptRoot "..\data\$Split\$Label"
@@ -25,6 +25,7 @@ try {
     while ($pos -lt $size) {
       $pos+=$link.Read($frame,$pos,($size-$pos))
     }
+    if ($frame.Length -lt 1000) {throw 'Frame too small'}
     if ($frame[0] -ne 255 -or $frame[1] -ne 216 -or $frame[-2] -ne 255 -or $frame[-1] -ne 217) {throw 'Incomplete JPEG'}
     $dest=Join-Path $folder "$Label.$(Get-Date -Format yyyyMMdd-HHmmss-fff).jpg"
     [IO.File]::WriteAllBytes($dest,$frame)

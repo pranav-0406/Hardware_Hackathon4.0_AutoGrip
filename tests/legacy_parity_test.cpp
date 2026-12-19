@@ -1,4 +1,4 @@
-// Parity between the frozen operator build (firmware/PS01Offline/Decision.h) and the
+// Parity between the operator build (firmware/PS01Offline/Decision.h) and the
 // PS01Controller core. The controller, configured without the extra t/p checkpoints
 // and timeout, must answer exactly like the legacy Cycle for every short command
 // sequence, and the classifier gate must agree on a dense grid of score vectors.
@@ -14,18 +14,18 @@ namespace legacy {
 #include "../firmware/PS01Controller/Controller.h"
 
 static int fails = 0;
-static const char *kNames[4] = {"rigid", "delicate", "empty", "other"};
+static const char *kNames[3] = {"terminal_block", "solder_spool", "empty"};
 
 static void checkClassifier() {
   const float v[] = {-0.1f, 0.0f, 0.05f, 0.1f, 0.5f, 0.64f, 0.65f, 0.66f, 0.8f, 0.84f, 0.85f, 0.86f, 0.9f, 0.96f, 1.0f, 1.1f, NAN, INFINITY};
   const int n = sizeof v / sizeof v[0];
   long cases = 0;
-  for (int a = 0; a < n; a++) for (int b = 0; b < n; b++) for (int c = 0; c < n; c++) for (int d = 0; d < n; d++) {
-    float s[4] = {v[a], v[b], v[c], v[d]};
+  for (int a = 0; a < n; a++) for (int b = 0; b < n; b++) for (int c = 0; c < n; c++) {
+    float s[3] = {v[a], v[b], v[c]};
     int oldL = (int)legacy::ps01::classify(kNames, s);
     int newL = (int)ps01::classify(kNames, s);
     ++cases;
-    if (oldL != newL) { if (fails++ < 5) printf("classifier mismatch %g %g %g %g old=%d new=%d\n", v[a], v[b], v[c], v[d], oldL, newL); }
+    if (oldL != newL) { if (fails++ < 5) printf("classifier mismatch %g %g %g old=%d new=%d\n", v[a], v[b], v[c], oldL, newL); }
   }
   printf("classifier parity: %ld score vectors\n", cases);
 }
@@ -36,10 +36,10 @@ static void checkPixels() {
   printf("crop map parity: 9216 samples\n");
 }
 
-static const char kCmds[4] = {'s', 'b', 'v', 'r'};
+static const char kCmds[] = {'s', 'b', 'v', 'r'};
 
 static void checkSequences() {
-  const int L = 5, per = 4 * 5;  // 4 commands x 5 label observations
+  const int L = 5, per = 4 * 4;  // 4 commands x 4 label observations
   long total = 1;
   for (int i = 0; i < L; i++) total *= per;
   long checked = 0;
@@ -51,8 +51,8 @@ static void checkSequences() {
     uint32_t t = 1000, seq = 0;
     long x = code;
     for (int step = 0; step < L; step++, x /= per) {
-      char cmd = kCmds[(x % per) / 5];
-      int lab = (int)(x % 5);
+      char cmd = kCmds[(x % per) / 4];
+      int lab = (int)(x % 4);
       const char *oldOut = old.step(cmd, (legacy::ps01::Label)lab);
       uint32_t cmdMs = t; t += 100;
       const char *newOut;

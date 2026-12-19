@@ -6,8 +6,8 @@
 #include <PS01_inferencing.h>  // Replace with the actual Arduino export header.
 
 static_assert(EI_CLASSIFIER_INPUT_WIDTH==96 && EI_CLASSIFIER_INPUT_HEIGHT==96 &&
-              EI_CLASSIFIER_LABEL_COUNT==4 && EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE==9216,
-              "Use a 96x96 image classifier with four labels");
+              EI_CLASSIFIER_LABEL_COUNT==3 && EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE==9216,
+              "Use a 96x96 image classifier with three labels");
 static constexpr bool swapRedBlue=false; // Verify with a red card on your camera driver.
 static uint8_t *pixels;
 static bool ready;
@@ -57,9 +57,9 @@ static ps01::Label observe() {
   signal.get_data=readPixels;
   ei_impulse_result_t result={};
   if (run_classifier(&signal,&result,false)!=EI_IMPULSE_OK) return ps01::Reject;
-  const char *names[4];
-  float scores[4];
-  for (int i=0;i<4;i++) {
+  const char *names[3];
+  float scores[3];
+  for (int i=0;i<3;i++) {
     names[i]=result.classification[i].label;
     scores[i]=result.classification[i].value;
     Serial.printf("%s=%.3f ",names[i],scores[i]);
@@ -90,7 +90,7 @@ static ps01::Label stableView() {
 void setup() {
   Serial.begin(115200);
   ready=initCamera();
-  Serial.println(ready ? "s select | b before drop | v verify | r reset" : "HOLD camera/PSRAM error");
+  Serial.println(ready ? "s classify | b before drop | v verify | r reset" : "HOLD camera/PSRAM error");
 }
 void loop() {
   if (cycle.expected!=ps01::Reject && millis()-lastStep>60000UL) {

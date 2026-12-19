@@ -2,37 +2,36 @@
 #include <cassert>
 using namespace ps01;
 int main() {
-  const char *names[]={"other","empty","rigid","delicate"};
-  float scores[]={.01f,.02f,.96f,.01f};
-  assert(classify(names,scores)==Rigid);
+  const char *names[]={"solder_spool","empty","terminal_block"};
+  float scores[]={.02f,.02f,.96f};
+  assert(classify(names,scores)==TerminalBlock);
   scores[2]=.75f;
   assert(classify(names,scores)==Reject);
   scores[2]=NAN;
   assert(classify(names,scores)==Reject);
   scores[2]=.96f;
-  names[0]="rigid";
+  names[0]="terminal_block";
   assert(classify(names,scores)==Reject);
   Cycle c;
   auto check=[&](char cmd,Label l,const char *answer) {
     assert(!strcmp(c.step(cmd,l),answer));
   };
-  check('s',Other,"HOLD");
   check('s',Empty,"HOLD");
   check('s',Reject,"HOLD");
-  check('v',Rigid,"HOLD");
-  check('s',Rigid,"SELECT_A_V_JAW");
-  check('v',Rigid,"HOLD");
-  check('s',Rigid,"SELECT_A_V_JAW");
-  check('b',Rigid,"HOLD");
-  check('s',Delicate,"SELECT_B_FLEXIBLE");
+  check('v',TerminalBlock,"HOLD");
+  check('s',TerminalBlock,"CONFIRMED_TERMINAL_BLOCK");
+  check('v',TerminalBlock,"HOLD");
+  check('s',TerminalBlock,"CONFIRMED_TERMINAL_BLOCK");
+  check('b',TerminalBlock,"HOLD");
+  check('s',SolderSpool,"CONFIRMED_SOLDER_SPOOL");
   check('b',Empty,"BASELINE_EMPTY");
-  check('v',Rigid,"HOLD");
-  check('s',Rigid,"SELECT_A_V_JAW");
+  check('v',TerminalBlock,"HOLD");
+  check('s',TerminalBlock,"CONFIRMED_TERMINAL_BLOCK");
   check('b',Empty,"BASELINE_EMPTY");
   check('v',Empty,"HOLD");
-  check('s',Delicate,"SELECT_B_FLEXIBLE");
+  check('s',SolderSpool,"CONFIRMED_SOLDER_SPOOL");
   check('b',Empty,"BASELINE_EMPTY");
-  check('v',Delicate,"RELEASE_OBSERVED");
-  check('v',Delicate,"HOLD");
+  check('v',SolderSpool,"RELEASE_OBSERVED");
+  check('v',SolderSpool,"HOLD");
   assert(sourcePixel(0)==361 && sourcePixel(9215)==238*320+278);
 }

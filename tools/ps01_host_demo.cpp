@@ -19,13 +19,13 @@ struct StdoutSink : EventSink {
   void emit(const char *line) { printf("  %s\n", line); }
 };
 
-// Simulated tool changer: accepts requests, never claims engagement.
+// Simulated gripper: accepts requests, never claims engagement.
 struct SimActuator : ActuatorPort {
   Result requestTool(Tool t) { printf("  SIM actuator: tool request %s (engagement NOT confirmed)\n", toolName(t)); return ACT_ACCEPTED; }
   void stopAll() { printf("  SIM actuator: stopAll\n"); }
 };
 
-static const char *kNames[4] = {"rigid", "delicate", "empty", "other"};
+static const char *kNames[3] = {"terminal_block", "solder_spool", "empty"};
 
 // Synthetic classifier: fixed scores per scene label.
 struct SimCamera {
@@ -35,18 +35,18 @@ struct SimCamera {
     if (!strcmp(scene, "nomodel")) return makeVerdict(VISION_MODEL_MISSING);
     bool stale = !strcmp(scene, "stale");
     bool mixed = !strcmp(scene, "mixed");
-    Label l = stale ? Rigid : mixed ? Rigid : parseLabel(scene);
+    Label l = stale ? TerminalBlock : mixed ? TerminalBlock : parseLabel(scene);
     FrameResult f[3];
     for (int i = 0; i < 3; i++) {
-      Label li = (mixed && i == 1) ? Delicate : l;
-      float s[4] = {0.02f, 0.02f, 0.02f, 0.02f};
-      if (li != Reject) s[li - 1] = 0.94f;
+      Label li = (mixed && i == 1) ? SolderSpool : l;
+      float s[3] = {0.02f, 0.02f, 0.02f};
+      if (li != Reject) s[li - 1] = 0.96f;
       f[i].seq = ++seq;
       f[i].capturedMs = stale ? cmdMs - 400 + 50 * i : cmdMs + 40 + 160 * i;
       f[i].status = classifyDetailed(kNames, s, &f[i].label);
-      printf("  SIM frame seq=%lu ms=%lu %s=%.2f %s=%.2f %s=%.2f %s=%.2f -> %s/%s\n",
+      printf("  SIM frame seq=%lu ms=%lu %s=%.2f %s=%.2f %s=%.2f -> %s/%s\n",
              (unsigned long)f[i].seq, (unsigned long)f[i].capturedMs, kNames[0], s[0], kNames[1], s[1],
-             kNames[2], s[2], kNames[3], s[3], classStatusName(f[i].status), labelName(f[i].label));
+             kNames[2], s[2], classStatusName(f[i].status), labelName(f[i].label));
     }
     return vote(f, 3, cmdMs, nowMs, 5000);
   }
@@ -54,22 +54,22 @@ struct SimCamera {
 
 struct Scenario { const char *name; const char *script; const char *expectLast; };
 
-// Script tokens: "s:rigid" command with a camera scene, "t" plain command,
+// Script tokens: "s:terminal_block" command with a camera scene, "t" plain command,
 // "wait:61000" advance the clock (ms) and run the timer.
 static const Scenario kScenarios[] = {
-  {"tool_A_full_cycle", "s:rigid t p b:empty v:rigid", "RELEASE_OBSERVED"},
-  {"tool_B_full_cycle", "s:delicate t p b:empty v:delicate", "RELEASE_OBSERVED"},
+  {"terminal_block_cycle", "s:terminal_block t p b:empty v:terminal_block", "RELEASE_OBSERVED"},
+  {"solder_spool_cycle", "s:solder_spool t p b:empty v:solder_spool", "RELEASE_OBSERVED"},
   {"model_missing", "s:nomodel", "HOLD"},
   {"source_not_a_tool_class", "s:other", "HOLD"},
   {"stale_frames", "s:stale", "HOLD"},
   {"conflicting_frames", "s:mixed", "HOLD"},
-  {"no_pickup_confirmation", "s:rigid t b:empty", "HOLD"},
-  {"occupied_baseline", "s:rigid t p b:rigid", "HOLD"},
-  {"missed_drop", "s:rigid t p b:empty v:empty", "HOLD"},
-  {"wrong_class", "s:delicate t p b:empty v:rigid", "HOLD"},
-  {"repeated_verification", "s:rigid t p b:empty v:rigid v:rigid", "HOLD"},
-  {"timeout", "s:rigid t wait:60001 p", "HOLD"},
-  {"estop_then_reset", "s:rigid e s:rigid r s:rigid", "SELECT_A_V_JAW"},
+  {"no_pickup_confirmation", "s:terminal_block t b:empty", "HOLD"},
+  {"occupied_baseline", "s:terminal_block t p b:terminal_block", "HOLD"},
+  {"missed_drop", "s:terminal_block t p b:empty v:empty", "HOLD"},
+  {"wrong_class", "s:solder_spool t p b:empty v:terminal_block", "HOLD"},
+  {"repeated_verification", "s:terminal_block t p b:empty v:terminal_block v:terminal_block", "HOLD"},
+  {"timeout", "s:terminal_block t wait:60001 p", "HOLD"},
+  {"estop_then_reset", "s:terminal_block e s:terminal_block r s:terminal_block", "CONFIRMED_TERMINAL_BLOCK"},
 };
 
 static bool runScenario(const Scenario &sc) {

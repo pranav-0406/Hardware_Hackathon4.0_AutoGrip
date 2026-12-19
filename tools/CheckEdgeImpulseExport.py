@@ -2,7 +2,7 @@
 
 Nothing is extracted or executed. Prints the facts needed for ModelConfig.h and
 fails (exit 1) when the export does not match what PS01Controller expects:
-96x96 input, four labels rigid/delicate/empty/other, 9216-value RGB frame.
+96x96 input, three labels terminal_block/solder_spool/empty, 9216-value RGB frame.
 Run:  python -I tools/CheckEdgeImpulseExport.py path\\to\\export.zip
 """
 import re
@@ -11,7 +11,7 @@ import zipfile
 from hashlib import sha256
 from pathlib import Path
 
-LABELS = {"rigid", "delicate", "empty", "other"}
+LABELS = {"terminal_block", "solder_spool", "empty"}
 MAX_TEXT = 4_000_000
 
 
@@ -55,10 +55,12 @@ def inspect(path):
         report["problems"].append("input must be 96x96, got %sx%s" % (w, h))
     if frame != "9216":
         report["problems"].append("DSP input frame must be 9216 (96*96 RGB packed), got %s" % frame)
-    if count != "4" or labels != LABELS:
+    if count != "3" or labels != LABELS:
         report["problems"].append("labels must be exactly %s, got %s" % (sorted(LABELS), sorted(labels)))
     if quant != "1":
         report["notes"].append("input is not int8-quantized (EI_CLASSIFIER_TFLITE_INPUT_QUANTIZED=%s); the plan assumes int8" % quant)
+    # Edge Impulse orders labels alphabetically; the controller must map by NAME, not index.
+    report["label_order"] = list(re.findall(r'"([^"]+)"', define(text, "EI_CLASSIFIER_LABELS") or ""))
     return report
 
 
@@ -68,7 +70,7 @@ def main(argv):
         return 2
     r = inspect(argv[1])
     for k in ("sha256", "header", "library_dir", "width", "height", "frame", "labels", "input_quantized",
-              "arena_bytes", "engine"):
+              "arena_bytes", "engine", "label_order"):
         if k in r:
             print("%-16s %s" % (k, r[k]))
     for n in r["notes"]:
@@ -79,7 +81,7 @@ def main(argv):
         return 1
     print("\nModelConfig.h:\n  #define PS01_HAVE_MODEL 1\n  #define PS01_MODEL_HEADER <%s>" % r["header"])
     print("\nThis checks the export metadata only. It says nothing about accuracy. "
-          "Record the SHA-256 above in TinyML/deployment/.")
+          "Record the SHA-256 above in EdgeImpulse/deployment/.")
     return 0
 
 

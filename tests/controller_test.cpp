@@ -28,12 +28,12 @@ struct RecAct : ActuatorPort {
   void stopAll() { ++stops; }
 };
 
-static const char *kNames[4] = {"rigid", "delicate", "empty", "other"};
+static const char *kNames[3] = {"terminal_block", "solder_spool", "empty"};
 
 // Synthetic softmax-like scores with a clear winner (host tests only).
-static void scoresFor(Label l, float s[4]) {
-  for (int i = 0; i < 4; i++) s[i] = 0.02f;
-  s[l - 1] = 0.94f;
+static void scoresFor(Label l, float s[3]) {
+  for (int i = 0; i < 3; i++) s[i] = 0.02f;
+  if (l != Reject) s[l - 1] = 0.96f;
 }
 
 struct SimCam {
@@ -41,7 +41,7 @@ struct SimCam {
   SimCam() : seq(0) {}
   Verdict see(Label l, uint32_t cmdMs, uint32_t nowMs) {
     FrameResult f[3];
-    float s[4];
+    float s[3];
     scoresFor(l, s);
     for (int i = 0; i < 3; i++) {
       f[i].seq = ++seq;
@@ -67,27 +67,27 @@ struct Rig {
   void toRelease(Label sel) { toBaseline(sel); run('b', Empty); }
 };
 
-static void testBothTools() {
+static void testBothObjects() {
   Rig r;
-  CHECK_STR(r.run('s', Rigid), "SELECT_A_V_JAW");
-  CHECK(r.ctl.requestedTool() == TOOL_A_V_JAW);
+  CHECK_STR(r.run('s', TerminalBlock), "CONFIRMED_TERMINAL_BLOCK");
+  CHECK(r.ctl.requestedTool() == TOOL_PARALLEL_GRIPPER);
   CHECK(!r.ctl.engagementConfirmed());  // a request is not engagement
-  CHECK(r.act.requests == 1 && r.act.lastTool == TOOL_A_V_JAW);
+  CHECK(r.act.requests == 1 && r.act.lastTool == TOOL_PARALLEL_GRIPPER);
   CHECK(r.lastHas("\"act\":\"ACTUATION_DISABLED\""));
   CHECK(r.ctl.state() == ST_TOOL_REQUESTED);
   CHECK_STR(r.run('t'), "TOOL_ENGAGED_OPERATOR");
   CHECK(r.ctl.engagementConfirmed());
   CHECK_STR(r.run('p'), "PICKUP_CONFIRMED_OPERATOR");
   CHECK_STR(r.run('b', Empty), "BASELINE_EMPTY");
-  CHECK_STR(r.run('v', Rigid), "RELEASE_OBSERVED");
+  CHECK_STR(r.run('v', TerminalBlock), "RELEASE_OBSERVED");
   CHECK(r.ctl.state() == ST_IDLE && r.ctl.cycle() == 1 && r.ctl.requestedTool() == TOOL_NONE);
 
-  CHECK_STR(r.run('s', Delicate), "SELECT_B_FLEXIBLE");
-  CHECK(r.act.lastTool == TOOL_B_FLEXIBLE);
+  CHECK_STR(r.run('s', SolderSpool), "CONFIRMED_SOLDER_SPOOL");
+  CHECK(r.act.lastTool == TOOL_PARALLEL_GRIPPER);
   CHECK_STR(r.run('t'), "TOOL_ENGAGED_OPERATOR");
   CHECK_STR(r.run('p'), "PICKUP_CONFIRMED_OPERATOR");
   CHECK_STR(r.run('b', Empty), "BASELINE_EMPTY");
-  CHECK_STR(r.run('v', Delicate), "RELEASE_OBSERVED");
+  CHECK_STR(r.run('v', SolderSpool), "RELEASE_OBSERVED");
   CHECK(r.ctl.cycle() == 2);
 }
 
@@ -107,35 +107,39 @@ static void testMissingModelAndCamera() {
 }
 
 static void testInvalidScores() {
-  float s[4]; Label l;
-  scoresFor(Rigid, s);
-  CHECK(classifyDetailed(kNames, s, &l) == CLASS_OK && l == Rigid);
+  float s[3]; Label l;
+  scoresFor(TerminalBlock, s);
+  CHECK(classifyDetailed(kNames, s, &l) == CLASS_OK && l == TerminalBlock);
+  const char *alphabetical[] = {"empty", "solder_spool", "terminal_block"};
+  CHECK(classifyDetailed(alphabetical, s, &l) == CLASS_OK && l == Empty);
+  const char *old[] = {"rigid", "delicate", "empty"};
+  CHECK(classifyDetailed(old, s, &l) == CLASS_MALFORMED && l == Reject);
   s[1] = NAN;      CHECK(classifyDetailed(kNames, s, &l) == CLASS_INVALID_SCORE && l == Reject);
   s[1] = INFINITY; CHECK(classifyDetailed(kNames, s, &l) == CLASS_INVALID_SCORE);
   s[1] = -0.01f;   CHECK(classifyDetailed(kNames, s, &l) == CLASS_INVALID_SCORE);
   s[1] = 1.5f;     CHECK(classifyDetailed(kNames, s, &l) == CLASS_INVALID_SCORE);
-  scoresFor(Rigid, s);
-  const char *dup[4] = {"rigid", "rigid", "empty", "other"};
+  scoresFor(TerminalBlock, s);
+  const char *dup[3] = {"terminal_block", "terminal_block", "empty"};
   CHECK(classifyDetailed(dup, s, &l) == CLASS_MALFORMED);
-  const char *unk[4] = {"rigid", "bolt", "empty", "other"};
+  const char *unk[3] = {"terminal_block", "bolt", "empty"};
   CHECK(classifyDetailed(unk, s, &l) == CLASS_MALFORMED);
-  const char *nul[4] = {"rigid", 0, "empty", "other"};
+  const char *nul[3] = {"terminal_block", 0, "empty"};
   CHECK(classifyDetailed(nul, s, &l) == CLASS_MALFORMED);
   CHECK(classifyDetailed(0, s, &l) == CLASS_MALFORMED);
   CHECK(classifyDetailed(kNames, 0, &l) == CLASS_MALFORMED);
-  float low[4] = {0.80f, 0.10f, 0.05f, 0.05f};
+  float low[3] = {0.80f, 0.10f, 0.10f};
   CHECK(classifyDetailed(kNames, low, &l) == CLASS_LOW_CONFIDENCE);
-  float close[4] = {0.90f, 0.75f, 0.0f, 0.0f};  // not softmax, but must still be rejected
+  float close[3] = {0.90f, 0.75f, 0.0f};  // not softmax, but must still be rejected
   CHECK(classifyDetailed(kNames, close, &l) == CLASS_AMBIGUOUS);
-  float tie[4] = {0.90f, 0.90f, 0.0f, 0.0f};
+  float tie[3] = {0.90f, 0.90f, 0.0f};
   CHECK(classifyDetailed(kNames, tie, &l) == CLASS_AMBIGUOUS);
 
   // One bad frame poisons the whole verdict and the controller holds.
   Rig r;
   FrameResult f[3];
-  scoresFor(Rigid, s);
+  scoresFor(TerminalBlock, s);
   for (int i = 0; i < 3; i++) { f[i].seq = 100 + i; f[i].capturedMs = 2000 + 10 * i; f[i].status = classifyDetailed(kNames, s, &f[i].label); }
-  float bad[4] = {0.94f, NAN, 0.02f, 0.02f};
+  float bad[3] = {0.96f, NAN, 0.02f};
   f[1].status = classifyDetailed(kNames, bad, &f[1].label);
   Verdict v = vote(f, 3, 1990, 2100, 5000);
   CHECK(v.status == VISION_INVALID_SCORE);
@@ -144,26 +148,26 @@ static void testInvalidScores() {
 }
 
 static void makeFrames(FrameResult f[3], Label l, uint32_t seq0, uint32_t t0) {
-  float s[4];
+  float s[3];
   scoresFor(l, s);
   for (int i = 0; i < 3; i++) { f[i].seq = seq0 + i; f[i].capturedMs = t0 + 50 * i; f[i].status = classifyDetailed(kNames, s, &f[i].label); }
 }
 
 static void testStaleAndConflictingFrames() {
   FrameResult f[3];
-  makeFrames(f, Rigid, 1, 1000);
+  makeFrames(f, TerminalBlock, 1, 1000);
   CHECK(vote(f, 3, 1000, 1200, 5000).status == VISION_OK);
   CHECK(vote(f, 3, 1001, 1200, 5000).status == VISION_STALE);     // first frame predates the command
   CHECK(vote(f, 3, 1000, 7000, 5000).status == VISION_STALE);     // too old at decision time
   CHECK(vote(f, 3, 1000, 1050, 5000).status == VISION_STALE);     // frame from the "future"
   CHECK(vote(f, 2, 1000, 1200, 5000).status == VISION_TOO_FEW_FRAMES);
   CHECK(vote(0, 3, 1000, 1200, 5000).status == VISION_TOO_FEW_FRAMES);
-  makeFrames(f, Rigid, 1, 1000); f[2].seq = f[1].seq;
+  makeFrames(f, TerminalBlock, 1, 1000); f[2].seq = f[1].seq;
   CHECK(vote(f, 3, 1000, 1200, 5000).status == VISION_DUPLICATE_FRAME);
-  makeFrames(f, Rigid, 1, 1000); f[2].capturedMs = f[1].capturedMs;  // same buffer, new seq
+  makeFrames(f, TerminalBlock, 1, 1000); f[2].capturedMs = f[1].capturedMs;  // same buffer, new seq
   CHECK(vote(f, 3, 1000, 1200, 5000).status == VISION_DUPLICATE_FRAME);
-  makeFrames(f, Rigid, 1, 1000);
-  float s[4]; scoresFor(Delicate, s);
+  makeFrames(f, TerminalBlock, 1, 1000);
+  float s[3]; scoresFor(SolderSpool, s);
   f[1].status = classifyDetailed(kNames, s, &f[1].label);
   CHECK(vote(f, 3, 1000, 1200, 5000).status == VISION_DISAGREE);
   // 32-bit millisecond wraparound.
@@ -173,7 +177,7 @@ static void testStaleAndConflictingFrames() {
   // A verdict claiming OK but built from frames older than the command.
   Rig r;
   Verdict v = makeVerdict(VISION_OK);
-  v.label = Rigid; v.frames = 3; v.firstSeq = 1; v.lastSeq = 3; v.firstMs = 900; v.lastMs = 1000;
+  v.label = TerminalBlock; v.frames = 3; v.firstSeq = 1; v.lastSeq = 3; v.firstMs = 900; v.lastMs = 1000;
   CHECK_STR(r.ctl.command('s', 950, 1100, &v), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "STALE");
   Verdict d = makeVerdict(VISION_DISAGREE);
@@ -183,63 +187,63 @@ static void testStaleAndConflictingFrames() {
 
 static void testNoPickupConfirmation() {
   Rig r;
-  r.run('s', Rigid); r.run('t');
+  r.run('s', TerminalBlock); r.run('t');
   CHECK(!r.ctl.wantsVision('b'));  // camera is not even run for an out-of-order step
   int stops = r.act.stops;
   CHECK_STR(r.run('b', Empty), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "WRONG_SEQUENCE");
   CHECK(r.ctl.state() == ST_IDLE && r.act.stops == stops + 1);
-  r.run('s', Rigid);
+  r.run('s', TerminalBlock);
   CHECK_STR(r.run('p'), "HOLD");  // pickup before tool engagement
   CHECK_STR(r.ctl.lastReason(), "WRONG_SEQUENCE");
 }
 
 static void testOccupiedBaseline() {
   Rig r;
-  r.toBaseline(Rigid);
-  CHECK_STR(r.run('b', Rigid), "HOLD");
+  r.toBaseline(TerminalBlock);
+  CHECK_STR(r.run('b', TerminalBlock), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "DEST_OCCUPIED");
-  r.toBaseline(Delicate);
-  CHECK_STR(r.run('b', Other), "HOLD");
+  r.toBaseline(SolderSpool);
+  CHECK_STR(r.run('b', SolderSpool), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "DEST_OCCUPIED");
 }
 
 static void testMissedDropAndWrongClass() {
   Rig r;
-  r.toRelease(Rigid);
+  r.toRelease(TerminalBlock);
   CHECK_STR(r.run('v', Empty), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "MISSED_DROP");
-  r.toRelease(Rigid);
-  CHECK_STR(r.run('v', Delicate), "HOLD");
+  r.toRelease(TerminalBlock);
+  CHECK_STR(r.run('v', SolderSpool), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "WRONG_CLASS");
-  r.toRelease(Delicate);
-  CHECK_STR(r.run('v', Other), "HOLD");
+  r.toRelease(SolderSpool);
+  CHECK_STR(r.run('v', TerminalBlock), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "WRONG_CLASS");
 }
 
 static void testRepeatedVerification() {
   Rig r;
-  r.toRelease(Rigid);
-  CHECK_STR(r.run('v', Rigid), "RELEASE_OBSERVED");
+  r.toRelease(TerminalBlock);
+  CHECK_STR(r.run('v', TerminalBlock), "RELEASE_OBSERVED");
   CHECK(!r.ctl.wantsVision('v'));
-  CHECK_STR(r.run('v', Rigid), "HOLD");  // earlier success is never reused
+  CHECK_STR(r.run('v', TerminalBlock), "HOLD");  // earlier success is never reused
   CHECK_STR(r.ctl.lastReason(), "WRONG_SEQUENCE");
 
   // Replaying already-consumed frames with fresh timestamps is rejected.
   Rig q;
-  q.toBaseline(Rigid);
+  q.toBaseline(TerminalBlock);
   uint32_t cmdMs = q.t; q.t += 500;
   Verdict vb = q.cam.see(Empty, cmdMs, q.t);
   CHECK_STR(q.ctl.command('b', cmdMs, q.t, &vb), "BASELINE_EMPTY");
   Verdict replay = vb;
-  replay.label = Rigid; replay.firstMs = q.t + 10; replay.lastMs = q.t + 110;
+  replay.label = TerminalBlock; replay.firstMs = q.t + 10; replay.lastMs = q.t + 110;
   CHECK_STR(q.ctl.command('v', q.t, q.t + 200, &replay), "HOLD");
   CHECK_STR(q.ctl.lastReason(), "REUSED_FRAMES");
 }
 
 static void testTimeout() {
   Rig r;
-  r.run('s', Rigid);                 // decision at t=1500
+  r.run('s', TerminalBlock);                 // decision at t=1500
   r.ctl.tick(1500 + 60000);
   CHECK(r.ctl.state() == ST_TOOL_REQUESTED);
   size_t n = r.sink.lines.size();
@@ -251,7 +255,7 @@ static void testTimeout() {
   CHECK(r.sink.lines.size() == n + 1);
 
   Rig q;
-  q.run('s', Rigid);                 // decision at 1500
+  q.run('s', TerminalBlock);                 // decision at 1500
   q.t = 1500 + 60000;
   CHECK_STR(q.run('t'), "TOOL_ENGAGED_OPERATOR");  // exactly at the limit is allowed
   q.t += 60001;
@@ -261,21 +265,21 @@ static void testTimeout() {
 
 static void testResetAndEstop() {
   Rig r;
-  r.run('s', Rigid); r.run('t');
+  r.run('s', TerminalBlock); r.run('t');
   CHECK_STR(r.run('r'), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "RESET");
   CHECK(r.ctl.state() == ST_IDLE && !r.ctl.engagementConfirmed() && r.ctl.requestedTool() == TOOL_NONE);
-  r.run('s', Delicate);
+  r.run('s', SolderSpool);
   int stops = r.act.stops;
   CHECK_STR(r.run('e'), "HOLD");
   CHECK(r.ctl.state() == ST_FAULT && r.act.stops == stops + 1);
   CHECK(!r.ctl.wantsVision('s'));
-  CHECK_STR(r.run('s', Rigid), "HOLD");
+  CHECK_STR(r.run('s', TerminalBlock), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "FAULT_LATCHED");
   CHECK_STR(r.run('r'), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "FAULT_CLEARED");
   CHECK(r.ctl.state() == ST_IDLE);
-  CHECK_STR(r.run('s', Rigid), "SELECT_A_V_JAW");
+  CHECK_STR(r.run('s', TerminalBlock), "CONFIRMED_TERMINAL_BLOCK");
   CHECK_STR(r.run('x'), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "UNKNOWN_COMMAND");
 }
@@ -283,18 +287,18 @@ static void testResetAndEstop() {
 static void testActuatorResults() {
   Rig r;
   r.act.next = ActuatorPort::ACT_FAULT;
-  CHECK_STR(r.run('s', Rigid), "HOLD");
+  CHECK_STR(r.run('s', TerminalBlock), "HOLD");
   CHECK_STR(r.ctl.lastReason(), "ACTUATOR_FAULT");
   r.act.next = ActuatorPort::ACT_ACCEPTED;
-  CHECK_STR(r.run('s', Rigid), "SELECT_A_V_JAW");
+  CHECK_STR(r.run('s', TerminalBlock), "CONFIRMED_TERMINAL_BLOCK");
   CHECK(r.lastHas("\"act\":\"TOOL_REQUEST_SENT\"") && !r.ctl.engagementConfirmed());
   CHECK(r.ctl.state() == ST_TOOL_REQUESTED);
 }
 
 static void testEventFormat() {
   Rig r;
-  r.toRelease(Rigid);
-  r.run('v', Rigid);
+  r.toRelease(TerminalBlock);
+  r.run('v', TerminalBlock);
   for (size_t i = 0; i < r.sink.lines.size(); i++) {
     const std::string &l = r.sink.lines[i];
     CHECK(l.compare(0, 5, "EVT {") == 0 && l[l.size() - 1] == '}');
@@ -408,10 +412,10 @@ static void testHalStallClampAndProbeReport() {
 
   Rig r;
   r.ctl.setProbe(PROBE_PRESSED);
-  r.run('s', Rigid);
+  r.run('s', TerminalBlock);
   CHECK(r.lastHas("\"probe\":\"PRESSED\""));
   Rig q;
-  q.run('s', Rigid);
+  q.run('s', TerminalBlock);
   CHECK(q.lastHas("\"probe\":\"UNKNOWN\""));  // default: nothing assumed about the switch
 }
 
@@ -429,7 +433,7 @@ static void testCropMatchesNearest() {
 
 int main() {
   printf("SIMULATED host tests: synthetic scores, no camera, no servos.\n");
-  testBothTools();
+  testBothObjects();
   testMissingModelAndCamera();
   testInvalidScores();
   testStaleAndConflictingFrames();

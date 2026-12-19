@@ -1,0 +1,22 @@
+** Drc report for ps01_v6.kicad_pcb **
+** Created on 2026-12-19T12:07:13 **
+** Report includes: Errors, Warnings **
+
+** Found 1 DRC violations **
+[silk_overlap]: Silkscreen clearance
+    Rule: board setup constraints silk; warning
+    @(8.0000 mm, 50.5000 mm): Reference field of J5
+    @(19.0000 mm, 49.5000 mm): PCB text 'ESP32-CAM  (40 x 27 mm)' on F.Silkscreen
+
+** Found 0 unconnected pads **
+
+** Found 0 Footprint errors **
+
+** Ignored checks **
+    - Footprint has no courtyard defined
+    - Track endpoint not centered on via
+    - Tuning profile track geometries
+    - Footprint doesn't match symbol's footprint filters
+    - Footprint component type doesn't match footprint pads
+
+** End of Report **

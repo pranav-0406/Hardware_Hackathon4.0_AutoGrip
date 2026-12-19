@@ -15,7 +15,7 @@ META = """#define EI_CLASSIFIER_INPUT_WIDTH {w}
 """
 
 
-def make(tmp, w=96, f=9216, labels=("rigid", "delicate", "empty", "other"), q=1, header=True):
+def make(tmp, w=96, f=9216, labels=("terminal_block", "solder_spool", "empty"), q=1, header=True):
     path = Path(tmp) / "x.zip"
     with zipfile.ZipFile(path, "w") as z:
         if header:
@@ -38,14 +38,22 @@ class Checker(unittest.TestCase):
     def test_rejections(self):
         self.assertTrue(self.check(w=64)["problems"])
         self.assertTrue(self.check(f=3072)["problems"])
-        self.assertTrue(self.check(labels=("rigid", "delicate", "empty"))["problems"])
-        self.assertTrue(self.check(labels=("rigid", "delicate", "empty", "bolt"))["problems"])
+        self.assertTrue(self.check(labels=("terminal_block", "solder_spool"))["problems"])
+        self.assertTrue(self.check(labels=("terminal_block", "solder_spool", "empty", "other"))["problems"])
         self.assertTrue(self.check(header=False)["problems"])
+        self.assertTrue(self.check(labels=("rigid", "delicate", "empty"))["problems"])
 
     def test_float_model_is_noted_not_failed(self):
         r = self.check(q=0)
         self.assertEqual(r["problems"], [])
         self.assertTrue(r["notes"])
+
+
+class LabelParity(unittest.TestCase):
+    def test_checker_labels_match_dataset_tool(self):
+        from tools.CheckEdgeImpulseExport import LABELS as export_labels
+        from tools.PrepareImages import LABELS as dataset_labels
+        self.assertEqual(export_labels, set(dataset_labels))
 
 
 if __name__ == "__main__":

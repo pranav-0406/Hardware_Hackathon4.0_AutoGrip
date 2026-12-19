@@ -24,8 +24,8 @@
 
 #if PS01_HAVE_MODEL
 static_assert(EI_CLASSIFIER_INPUT_WIDTH==96 && EI_CLASSIFIER_INPUT_HEIGHT==96 &&
-              EI_CLASSIFIER_LABEL_COUNT==4 && EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE==9216,
-              "Use a 96x96 RGB image classifier with four labels");
+              EI_CLASSIFIER_LABEL_COUNT==3 && EI_CLASSIFIER_DSP_INPUT_FRAME_SIZE==9216,
+              "Use a 96x96 RGB image classifier with three labels");
 #endif
 
 // ---- Actuation gate ----------------------------------------------------
@@ -119,20 +119,20 @@ static ps01::VisionStatus captureFrame(ps01::FrameResult &out) {
   signal.get_data=readPixels;
   ei_impulse_result_t result={};
   if (run_classifier(&signal,&result,false)!=EI_IMPULSE_OK) return ps01::VISION_INFERENCE_FAIL;
-  const char *names[4];
-  float scores[4];
-  for (int i=0;i<4;i++) {
+  const char *names[3];
+  float scores[3];
+  for (int i=0;i<3;i++) {
     names[i]=result.classification[i].label;
     scores[i]=result.classification[i].value;
   }
   out.status=ps01::classifyDetailed(names,scores,&out.label);
   float center;
   readPixels(48*96+48,1,&center);
-  Serial.printf("DIAG {\"seq\":%lu,\"frame_ms\":%lu,\"%s\":%.3f,\"%s\":%.3f,\"%s\":%.3f,\"%s\":%.3f,"
+  Serial.printf("DIAG {\"seq\":%lu,\"frame_ms\":%lu,\"%s\":%.3f,\"%s\":%.3f,\"%s\":%.3f,"
                 "\"class\":\"%s\",\"label\":\"%s\",\"rgb\":\"%06X\",\"dsp_ms\":%lu,\"nn_ms\":%lu,"
                 "\"heap\":%u,\"psram\":%u,\"sim\":0}\n",
       (unsigned long)out.seq,(unsigned long)out.capturedMs,
-      names[0],scores[0],names[1],scores[1],names[2],scores[2],names[3],scores[3],
+      names[0],scores[0],names[1],scores[1],names[2],scores[2],
       ps01::classStatusName(out.status),ps01::labelName(out.label),unsigned(center),
       (unsigned long)result.timing.dsp,(unsigned long)result.timing.classification,
       (unsigned)ESP.getFreeHeap(),(unsigned)ESP.getFreePsram());
@@ -180,7 +180,7 @@ void setup() {
                 (unsigned)ESP.getPsramSize(),(unsigned)ESP.getFreeHeap());
   if (!PS01_HAVE_MODEL) Serial.println("INFO MODEL_MISSING: every s/b/v step will HOLD");
   if (!cameraReady) Serial.println("INFO camera/PSRAM error: every vision step will HOLD");
-  Serial.println("INFO s select | t tool engaged | p pickup | b empty before drop | v verify | r reset | e stop");
+  Serial.println("INFO s classify | t gripper ready | p pickup | b empty before drop | v verify | r reset | e stop");
 }
 
 void loop() {

@@ -1,14 +1,14 @@
-# PS01Controller: engineering handoff (stage 1)
+# PS01Controller | Three-class operation
 
-**Current project direction:** A fixed head combines a parallel gripper, screwdriver and soldering iron. This controller is an earlier software prototype and requires changes to its class mapping, state machine and operator prompts before use in the current workflow. Its existing code and recorded tests describe that earlier implementation.
+The camera classifies `terminal_block`, `solder_spool` and `empty` by name. In a pick-and-place cycle either object identifies the expected release class. The gripper is the only tool requested. The board adapter returns ACT_DISABLED. Screwdriving and heating have no command path. See the [manual](../../docs/Manual.md).
 
-Status: host-tested software core plus an uncompiled-on-hardware Arduino sketch. Nothing here has run on the board, no model exists, no motor has been driven.
+The team trained the model in Edge Impulse Studio. The default build does not include its Arduino export. The updated host suite recorded 174 checks with zero failures and the controller and offline sketch agreed on 5,832 score vectors and 1,048,576 simulated sequences. Earlier build measurements below apply to the previous version.
 
 ## Files
 | File | Role |
 |---|---|
-| `Vision.h` | Labels, classifier gate (>=0.85, lead >=0.20, four labels exactly once), 3-frame vote, crop map. Provisional thresholds. |
-| `Controller.h` | Cycle state machine: s select, t tool engaged (operator), p pickup (operator), b empty baseline, v release verify, r reset, e stop/latch. JSON `EVT` lines. |
+| `Vision.h` | Labels, classifier gate (>=0.85, lead >=0.20, three labels exactly once), 3-frame vote, crop map. Provisional thresholds. |
+| `Controller.h` | Cycle state machine: s classify, t gripper ready (operator), p pickup (operator), b empty baseline, v release verify, r reset, e stop/latch. JSON `EVT` lines. |
 | `Probe.h` | Probe (GPIO12) debouncer. Polarity UNKNOWN until measured. Reported in events only, never gates a decision. |
 | `ServoHal.h` | Five-axis non-blocking servo HAL. Disabled by default, four gates, per-axis calibration, slew limit, e-stop latch. |
 | `Calibration.h` | Empty calibration slots. No invented limits. |
@@ -16,7 +16,7 @@ Status: host-tested software core plus an uncompiled-on-hardware Arduino sketch.
 | `ModelConfig.h` | Model switch: default no model. Set after `tools/CheckEdgeImpulseExport.py` passes on the real ZIP. |
 | `PS01Controller.ino` | Sketch: camera, Edge Impulse adapter (compile-time no-model path reports MODEL_MISSING and HOLD), serial commands. |
 
-`firmware/PS01Offline/` and `firmware/CameraWebServer/` are unchanged. Parity between the frozen `Decision.h` and `Vision.h` is enforced by tests.
+PS01Offline uses the same three labels. Parity between its `Decision.h` and `Vision.h` is enforced by tests.
 
 ## Commands (from the repository root, PowerShell)
 ```powershell
@@ -27,7 +27,7 @@ g++ -std=c++11 -O2 -Wall -Wextra tests/legacy_parity_test.cpp -o tests/legacy_pa
 g++ -std=c++11 -Wall -Wextra tools/ps01_host_demo.cpp -o tools/ps01_host_demo.exe; .\tools\ps01_host_demo.exe
 ```
 
-## Observed results (this machine, g++ from MSYS2 ucrt64, Python 3.13)
+## Historical results (this machine, g++ from MSYS2 ucrt64, Python 3.13)
 - unittest: 6 tests OK. decision.cpp: pass. controller_test: 172 checks, 0 failures.
 - legacy parity: 104,976 score vectors, 9,216 crop samples and 3.2 million command sequences identical to the frozen build. A deliberate threshold change made it report 9,184 mismatches.
 - host demo: 13 scenarios plus HAL gating and probe-bounce, 0 failing. All scores are synthetic and every event carries `"sim":1`.
@@ -51,7 +51,7 @@ g++ -std=c++11 -Wall -Wextra tools/ps01_host_demo.cpp -o tools/ps01_host_demo.ex
 - PSRAM: AI Thinker modules are commonly 4 MB usable, unverified. The boot event prints `psram_bytes`.
 
 ## Missing inputs
-Servo travel limits, start poses, slew rates, rotation direction, gripper operation and release feedback, screwdriver and soldering-holder integration, probe polarity and what it touches, supply specification, destination layout relative to the camera, trained model and its export header.
+Servo travel limits, start poses, slew rates, rotation direction, gripper operation and release feedback, screwdriver and soldering-holder integration, probe polarity and what it touches, supply specification, destination layout relative to the camera, Edge Impulse Arduino library and its export header.
 
 ## One issue for FirmGen
 With S5 on GPIO4, determine whether driving the flash-LED transistor with a 50 Hz servo pulse train is electrically acceptable for the servo input and the LED driver, and whether to move the tool servo to a free GPIO or buffer the LED.

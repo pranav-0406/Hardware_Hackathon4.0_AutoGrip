@@ -2,7 +2,7 @@
 
 Open [the project](ps01_v6.kicad_pro) in KiCad with the local library tables and custom footprints alongside it. See the [schematic](ps01_v6.kicad_sch), [board](ps01_v6.kicad_pcb), [layout PDF](ps01_v6_layout.pdf) and [Gerbers and drills](ps01_v6-gerbers.zip).
 
-Source extracted from `PS01 KiCad project FINAL.zip`. The separate `PS01 gerbers FINAL_1.zip` was copied unchanged under a shorter name. All ten entries match the embedded manufacturing files after normalizing export timestamps. The job file reports KiCad 10.0.9, two copper layers, 95.1 × 72.1 mm and 1.6 mm thickness. Archive comparison does not establish electrical correctness. ERC, DRC, fabrication and assembly checks are unverified here.
+Source extracted from `PS01 KiCad project FINAL.zip`. The separate `PS01 gerbers FINAL_1.zip` was copied unchanged under a shorter name. All ten entries match the embedded manufacturing files after normalizing export timestamps. The job file reports KiCad 10.0.9, two copper layers, 95.1 × 72.1 mm and 1.6 mm thickness. Archive comparison does not establish electrical correctness. The [ERC report](../../docs/checks/erc.txt) lists zero messages. The [DRC report](../../docs/checks/drc.txt) lists one silkscreen clearance warning between J5 and the ESP32-CAM text, with zero unconnected pads. Review the ignored checks in both reports. Fabrication and assembly remain unverified. See the [schematic PDF](../../docs/PS01-schematic.pdf). **Use 5 V at J1. Disregard the archived 12 V wiring diagram for v6.**
 
 ## PCB connections
 

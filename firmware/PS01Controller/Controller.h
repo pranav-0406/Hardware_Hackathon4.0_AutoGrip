@@ -4,7 +4,7 @@
 // injected time, vision verdicts, an event sink and an actuator port.
 //
 // Cycle (operator checkpoints, one character each):
-//   s  select    vision: rigid -> tool A (V-jaw), delicate -> tool B (flexible)
+//   s  select    vision: confirm terminal_block or solder_spool for operator-led pick and place
 //   t  engaged   operator confirms the requested tool is actually engaged
 //   p  pickup    operator confirms the part is held and lifted
 //   b  baseline  vision: destination must be empty before the drop
@@ -18,15 +18,15 @@
 
 namespace ps01 {
 
-enum Tool { TOOL_NONE, TOOL_A_V_JAW, TOOL_B_FLEXIBLE };
+enum Tool { TOOL_NONE, TOOL_PARALLEL_GRIPPER };
 
 inline const char *toolName(Tool t) {
-  return t == TOOL_A_V_JAW ? "A_V_JAW" : t == TOOL_B_FLEXIBLE ? "B_FLEXIBLE" : "NONE";
+  return t == TOOL_PARALLEL_GRIPPER ? "PARALLEL_GRIPPER" : "NONE";
 }
 
-// Provisional mapping. An image cannot establish stiffness; confirm per part.
+// Both objects use the parallel gripper for placement. No heat or drive command.
 inline Tool toolFor(Label l) {
-  return l == Rigid ? TOOL_A_V_JAW : l == Delicate ? TOOL_B_FLEXIBLE : TOOL_NONE;
+  return (l == TerminalBlock || l == SolderSpool) ? TOOL_PARALLEL_GRIPPER : TOOL_NONE;
 }
 
 enum State { ST_IDLE, ST_TOOL_REQUESTED, ST_AWAIT_PICKUP, ST_AWAIT_BASELINE, ST_AWAIT_RELEASE, ST_FAULT };
@@ -115,7 +115,7 @@ public:
         }
         state_ = cfg_.requireEngagement ? ST_TOOL_REQUESTED : cfg_.requirePickup ? ST_AWAIT_PICKUP : ST_AWAIT_BASELINE;
         lastStepMs_ = nowMs;
-        return finish("STEP", cmd, t == TOOL_A_V_JAW ? "SELECT_A_V_JAW" : "SELECT_B_FLEXIBLE", "OK", cmdMs, nowMs, v);
+        return finish("STEP", cmd, expected_ == TerminalBlock ? "CONFIRMED_TERMINAL_BLOCK" : "CONFIRMED_SOLDER_SPOOL", "OK", cmdMs, nowMs, v);
       }
       case 't':
         if (state_ != ST_TOOL_REQUESTED) return hold("STEP", cmd, "WRONG_SEQUENCE", cmdMs, nowMs, v);

@@ -1,4 +1,4 @@
-"""Keep the dataset tool, the frozen offline header and the controller core in step.
+"""Keep the dataset tool, the offline header and the controller core in step.
 
 Reads headers as text, so no compiler is needed. The C++ side of the same
 guarantee is tests/legacy_parity_test.cpp.
@@ -37,7 +37,7 @@ class SharedConstants(unittest.TestCase):
 
     def test_labels_match_dataset_tool(self):
         for text in (self.core, self.legacy):
-            self.assertEqual(set(re.findall(r'strcmp\(s,"([a-z]+)"\)', text)), set(LABELS))
+            self.assertEqual(set(re.findall(r'strcmp\(s,"([a-z_]+)"\)', text)), set(LABELS))
         self.assertEqual(int(constant(self.core, "kLabelCount")), len(LABELS))
 
     def test_provisional_gates(self):
