@@ -2,6 +2,8 @@
 
 [Project website](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/)
 
+[YouTube demo](https://youtu.be/DdVladR0qsM) | [GitHub](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip) | [Google Drive](https://drive.google.com/drive/folders/1lYVMyxXHtidvWyE2sO6oIpuB8rSWLiPz?usp=drive_link) | [FirmGen](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/evidence/firmgen/gpio-review.html)
+
 The fixed-head design combines three end effectors for electronics assembly. The CAD covers individual parts and earlier alternatives.
 
 ![Arm and gripper base, supplied reference](../evidence/arm_base_reference.png)
@@ -242,3 +244,20 @@ Install the Arduino library, set PS01_MODEL_HEADER to its header name and enable
 ![Iron support and wiring](../evidence/prototype/wiring.jpg)
 
 The yellow gearmotor sits alongside the servo-driven parallel gripper. A separate support holds the soldering iron at an angle to the gripper. The photographs document the physical arrangement. They do not establish gripping force, fastening torque or thermal performance.
+
+# Project links and demo
+
+The FirmGen chat records a GPIO review and ten planned firmware tasks with dependencies. The public copy uses relative source paths and sequential task numbers. Hardware tests and implementation are outside the scope of this review.
+
+- [YouTube demo](https://youtu.be/DdVladR0qsM)
+- [Team photos on Google Drive](https://drive.google.com/drive/folders/1lYVMyxXHtidvWyE2sO6oIpuB8rSWLiPz?usp=drive_link)
+- [GitHub repository](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip)
+- [FirmGen GPIO review](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/evidence/firmgen/gpio-review.html)
+- [Project website](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/)
+- [Arduino firmware](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/firmware)
+- [KiCad source and Gerbers](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/hardware/pcb-v6)
+- [Gripper CAD and print files](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/mechanical/parallel-gripper/export)
+- [Edge Impulse training record](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/blob/main/EdgeImpulse/training/README.md)
+- [Trained model ZIP](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/raw/refs/heads/main/EdgeImpulse/exports/autogrip-ps01-cpp-mcu-v1-impulse-%231.zip)
+- [FirmGen setup screenshot](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/evidence/firmgen/project-inputs.png)
+- [Project evidence](https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/evidence)

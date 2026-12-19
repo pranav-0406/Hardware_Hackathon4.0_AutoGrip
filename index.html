@@ -13,16 +13,22 @@
 </style></head>
 <body id="top">
 <header><a class="brand" href="#top"><svg viewBox="0 0 40 40" aria-hidden="true"><path fill="#00675e" d="M2 5h36v8H25v6h11v17h-8V26H12v10H4V19h11v-6H2z"/><path fill="#f26725" d="M15 29h10v10H15z"/></svg>Team Maverick</a>
-<nav><a href="#tools">Prototype</a><a href="#vision">Vision</a><a href="#build">Build files</a><a href="#team">Team</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip">GitHub ↗</a></nav></header>
+<nav><a href="#demo">Demo</a><a href="#tools">Prototype</a><a href="#vision">Vision</a><a href="#build">Build files</a><a href="#team">Team</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip">GitHub ↗</a></nav></header>
 <main>
 <section class="hero">
 <div><span class="tag">Hardware Hackathon 4.0 &nbsp; / &nbsp; PS01</span>
 <h1>AutoGrip</h1>
 <p>One robotic arm carries a parallel gripper, a screwdriver and a soldering iron. A separate camera gives the controller a way to check whether a part reached its destination.</p>
-<div class="actions"><a class="button" href="docs/PS01-manual.pdf">Open the manual ↗</a><a href="#tools">Explore the build ↓</a></div></div>
+<div class="actions"><a class="button" href="https://youtu.be/DdVladR0qsM">Watch the demo &#8599;</a><a href="docs/PS01-manual.pdf">Open the manual &#8599;</a></div></div>
 <figure><a href="evidence/prototype/workbench.jpg"><img src="evidence/prototype/workbench.jpg" alt="AutoGrip arm beside the ESP32-CAM stand and wired green PCB"></a><figcaption>01 &nbsp; / &nbsp; The prototype at the hackathon workbench</figcaption></figure>
 </section>
 <div class="bar"><div><strong>3 tools</strong><small>Fixed head</small></div><div><strong>ESP32-CAM</strong><small>OV3660 camera</small></div><div><strong>96 × 96</strong><small>RGB model input</small></div><div><strong>94.7%</strong><small>Studio validation</small></div></div>
+<section id="demo" class="split">
+<div><span class="tag">Team 18 / Project walkthrough</span><h2>AutoGrip in action</h2>
+<p>Watch Team Maverick present the prototype, then explore the build photos, source files and firmware plan.</p>
+<div class="files"><a href="https://youtu.be/DdVladR0qsM">YouTube demo &#8599;</a><a href="https://drive.google.com/drive/folders/1lYVMyxXHtidvWyE2sO6oIpuB8rSWLiPz?usp=drive_link">Google Drive photos &#8599;</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip">GitHub repository &#8599;</a><a href="evidence/firmgen/gpio-review.html">FirmGen GPIO review &#8599;</a></div></div>
+<iframe title="Team 18 AutoGrip project demonstration" loading="lazy" style="width:100%;aspect-ratio:16/9;border:0;border-radius:8px" src="https://www.youtube-nocookie.com/embed/DdVladR0qsM" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+</section>
 <section id="tools"><span class="tag">Mechanical design</span><h2>Three tools on one arm</h2>
 <div class="grid">
 <article><a href="evidence/prototype/arm.jpg"><img src="evidence/prototype/arm.jpg" alt="Side view of the assembled arm and opposing black fingers"></a><h3>Pick and place</h3><p>An MG90S servo drives a pinion between two opposing racks. The parallel jaws have a 26 mm gap at the CAD home position.</p></article>
@@ -44,7 +50,7 @@
 <div class="files"><a href="mechanical/parallel-gripper/export/arm_gripper_home.step" download>STEP assembly ↓</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/mechanical/parallel-gripper/export">Printable parts ↗</a><a href="mechanical/parallel-gripper/export/report.txt">CAD report</a></div></details>
 <details><summary>02 &nbsp; Controller PCB and wiring</summary><p>PCB v6 routes a 5 V rail from J1 to the ESP32-CAM and five servo headers. The base, shoulder, elbow, wrist and gripper use GPIO13, 14, 15, 2 and 4 respectively. The probe uses GPIO12. GPIO4 also drives the camera flash, so keep S5 disconnected during camera work.</p><div class="files"><a href="docs/PS01-schematic.pdf">Schematic</a><a href="hardware/pcb-v6/ps01_v6_layout.pdf">Layout</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/hardware/pcb-v6">KiCad source ↗</a><a href="hardware/pcb-v6/ps01_v6-gerbers.zip">Gerbers ↓</a></div></details>
 <details><summary>03 &nbsp; Arduino and model</summary><p>CameraWebServer streams frames for collection. PS01Controller is a separate sketch for operator-led placement. The supplied C++ MCU export contains the model and SDK. The sketch expects an Arduino library export. Its default configuration reports MODEL_MISSING and HOLD.</p><div class="files"><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/firmware">Arduino sketches ↗</a><a href="EdgeImpulse/exports/autogrip-ps01-cpp-mcu-v1-impulse-%231.zip" download>Trained model ↓</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/blob/main/tools/ps01_host_demo.cpp">Simulated demo source ↗</a></div></details>
-<details><summary>04 &nbsp; Documentation and evidence</summary><p>The manual covers assembly, the bill of materials, serial commands, the vision pipeline and the model attachment. The repository includes setup evidence and the design history.</p><div class="files"><a href="docs/PS01-manual.pdf">Engineering manual</a><a href="evidence/firmgen/project-inputs.png">FirmGen setup</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/evidence">Evidence index ↗</a></div></details>
+<details><summary>04 &nbsp; Documentation and evidence</summary><p>The manual covers assembly, the bill of materials, serial commands, the vision pipeline and the model attachment. The FirmGen chat export covers GPIO conflicts and ten planned firmware tasks with dependencies. It records planning only.</p><div class="files"><a href="docs/PS01-manual.pdf">Engineering manual</a><a href="evidence/firmgen/gpio-review.html">FirmGen chat and task plan</a><a href="evidence/firmgen/project-inputs.png">FirmGen setup</a><a href="https://github.com/pranav-0406/Hardware_Hackathon4.0_AutoGrip/tree/main/evidence">Evidence index ↗</a></div></details>
 </section>
 <section class="split" id="team"><figure><a href="evidence/prototype/team.jpg"><img src="evidence/prototype/team.jpg" alt="Four members of Team Maverick presenting the arm and camera assembly" loading="lazy"></a><figcaption>03 &nbsp; / &nbsp; Hardware Hackathon 4.0 · Team 18</figcaption></figure>
 <div><span class="tag">SSN College of Engineering</span><h2>Team Maverick</h2><dl><dt>Mechanical Engineering</dt><dd>Eeshwaranath M &amp; Kamalesh B</dd><dt>Electrical and Electronics Engineering</dt><dd>Shriram S Syam</dd><dt>Information Technology</dt><dd>Pranav C K</dd></dl></div></section>

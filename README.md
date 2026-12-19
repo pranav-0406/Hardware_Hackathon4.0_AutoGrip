@@ -4,6 +4,8 @@
 
 [Project website](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/) · [Engineering manual](docs/Manual.md) · [PDF with trained model](docs/PS01-manual.pdf) · [STEP assembly](mechanical/parallel-gripper/export/arm_gripper_home.step) · [PCB schematic](docs/PS01-schematic.pdf) · [Arduino source](firmware/PS01Controller/PS01Controller.ino) · [Evidence](evidence/README.md)
 
+[Watch the demo on YouTube](https://youtu.be/DdVladR0qsM) &nbsp; | &nbsp; [Google Drive photos](https://drive.google.com/drive/folders/1lYVMyxXHtidvWyE2sO6oIpuB8rSWLiPz?usp=drive_link) &nbsp; | &nbsp; [FirmGen chat and task plan](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/evidence/firmgen/gpio-review.html)
+
 ![Team Maverick with the AutoGrip prototype](evidence/prototype/team.jpg)
 
 ## Team Maverick | Team 18
@@ -33,7 +35,7 @@ The proposed fixed head combines three end effectors. The **parallel gripper** m
 |---|---|---|
 | ![Arm](evidence/prototype/arm.jpg) | ![Tool head](evidence/prototype/tool-head.jpg) | ![Wiring](evidence/prototype/wiring.jpg) |
 
-The photographs show the assembled prototype. See the [evidence log](evidence/README.md) for the build records. The demonstration video is pending.
+The photographs show the assembled prototype. See the [evidence log](evidence/README.md) for the build records. [Watch the Team 18 walkthrough](https://youtu.be/DdVladR0qsM) or [browse the photo folder](https://drive.google.com/drive/folders/1lYVMyxXHtidvWyE2sO6oIpuB8rSWLiPz?usp=drive_link).
 
 ## Mechanical design
 
@@ -96,7 +98,7 @@ The [host demo](tools/ps01_host_demo.cpp) uses synthetic scores. It exercises bo
 
 [![FirmGen project inputs including the schematic and pin map](evidence/firmgen/project-inputs.png)](evidence/firmgen/project-inputs.png)
 
-FirmGen setup included the PS01 schematic, board configuration, README and pin map. The available screenshot records project setup. No generated task list, iteration screenshots or exported chat are available. The [engineering change log](evidence/README.md) links the actual repository revisions separately.
+FirmGen setup included the PS01 schematic, board configuration, README and pin map. The [FirmGen export](https://pranav-0406.github.io/Hardware_Hackathon4.0_AutoGrip/evidence/firmgen/gpio-review.html) contains the GPIO review and ten firmware tasks with dependencies. [Download the HTML file](evidence/firmgen/gpio-review.html). The public copy shortens local file paths and restores sequential task numbering. It records planning only. Separate task-list and iteration screenshots are still missing. The [engineering change log](evidence/README.md) links the actual repository revisions separately.
 
 ## Current limitations
 

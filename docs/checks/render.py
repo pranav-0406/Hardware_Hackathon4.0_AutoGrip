@@ -11,8 +11,11 @@ import pypdfium2 as pdf
 from PIL import Image
 s=Path('docs/Manual.md').read_text(encoding='utf8')
 website=re.search(r'\[Project website\]\((https://[^)]+)\)',s).group(1)
-s=s.replace('[Project website]('+website+')','')
-print('missing links',[u for u in re.findall(r'\]\((.*?)\)',s) if not (Path('docs')/unquote(u)).exists()])
+s=s.replace('[Project website]('+website+')','',1)
+links=re.findall(r'^- \[(.*?)\]\((https://[^)]+)\)',s,re.M)
+assert len(links)==12
+s=re.sub(r'^\[YouTube demo\].*$', '',s, count=1, flags=re.M)
+print('missing links',[u for u in re.findall(r'\]\((.*?)\)',s) if not u.startswith('https://') and not (Path('docs')/unquote(u)).exists()])
 c=Canvas('docs/PS01-manual.pdf',pagesize=A4)
 c.setTitle('AutoGrip PS01 | Engineering manual')
 c.setAuthor('Team Maverick | Team 18 | SSN College of Engineering')
@@ -30,10 +33,41 @@ for i,section in enumerate(re.split('(?m)^# ',s)[1:],1):
  label(left,799,'AUTOGRIP    /    PS01                                      ENGINEERING MANUAL',9,teal)
  label(w-96,799,'19 DEC 26',9,teal)
  c.setStrokeColor(color('#A4C5C6'));c.line(left,785,w-left,785);c.line(left,47,w-left,47)
- label(left,26,'PCB CUPID    /    HARDWARE HACKATHON 4.0',8,teal);label(w-86,26,'%02d   /   10'%i,9)
+ label(left,26,'PCB CUPID    /    HARDWARE HACKATHON 4.0',8,teal);label(w-86,26,'%02d   /   11'%i,9)
  label(left,747,title,25);y=726
  label(left+194,26,website,8,teal)
  c.linkURL(website,(left+192,20,w-98,40),relative=0)
+ if i==11:
+  from reportlab.graphics.barcode import qr
+  from reportlab.graphics.shapes import Drawing
+  from reportlab.graphics import renderPDF
+  label(left,706,'Scan a QR code or select a link to open it.',11,teal)
+  for idx,(title,url) in enumerate(links):
+   if idx<4:
+    x=left+(idx%2)*260
+    top=686-169*(idx//2)
+    c.setFillColor(color('#E9F4F3'))
+    c.roundRect(x,top-157,247,157,6,fill=1,stroke=0)
+    drawing=Drawing(122,122)
+    drawing.add(qr.QrCodeWidget(url,barWidth=122,barHeight=122))
+    renderPDF.draw(drawing,c,x+62,top-126)
+    c.setFont('Helvetica-Bold',12)
+    c.setFillColor(color(teal))
+    c.drawCentredString(x+123,top-142,title)
+    c.linkURL(url,(x,top-157,x+247,top),relative=0)
+   else:
+    x=left+(idx%2)*260
+    top=304-33*((idx-4)//2)
+    label(x,top,title,11,teal)
+    c.linkURL(url,(x,top-7,x+246,top+15),relative=0)
+    c.line(x,top-8,x+240,top-8)
+  label(left,334,'Source files and evidence',16)
+  label(left,157,'About the FirmGen export',14)
+  note=para(next(line for line in lines if line.startswith('The FirmGen')),10.5)
+  _,nh=note.wrap(span,110)
+  note.drawOn(c,left,143-nh)
+  c.showPage()
+  continue
  if i in (9,10):
   photos=re.findall(r'!\[(.*?)\]\((.*?)\)',section)
   for j,(alt,path) in enumerate(photos):
@@ -83,7 +117,12 @@ for i,section in enumerate(re.split('(?m)^# ',s)[1:],1):
    item.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),color(navy)),('ROWBACKGROUNDS',(0,1),(-1,-1),[color('#E9F4F3'),color('#F5F8FA')]),('VALIGN',(0,0),(-1,-1),'MIDDLE'),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
   else:item=para(line,10.8 if i in (1,3,7,8) else 11.4)
   y-=item.wrap(span,800)[1];item.drawOn(c,left,y);y-=9
- if i<7:
+ if i==1:
+  for k,name in enumerate(['YouTube demo','Drive photos','GitHub','FirmGen review']):
+   x=left+k*127
+   label(x,71,name,10,teal)
+   c.linkURL(links[k][1],(x,64,x+115,84),relative=0)
+ if 1<i<7:
   label(left,73,['docs/Manual.md','hardware/pcb-v6/','mechanical/parallel-gripper/export/','mechanical/OmniGrip/   +   mechanical/drillholder.STL','firmware/   |   Open the .ino matching each folder name','firmware/PS01Controller/'][i-1],9,teal)
  print(i,round(y));c.showPage()
 c.save()
@@ -96,8 +135,11 @@ writer.add_attachment(archive.name,archive.read_bytes())
 buffer=BytesIO()
 writer.write(buffer)
 result=PdfReader(BytesIO(buffer.getvalue()))
+for page in [result.pages[0],result.pages[-1]]:
+ urls={link.get_object()['/A']['/URI'] for link in page['/Annots']}
+ assert all(url in urls for title,url in links[:4])
 assert result.attachments[archive.name][0]==archive.read_bytes()
-assert len(result.pages)==10
+assert len(result.pages)==11
 manual.write_bytes(buffer.getvalue())
 a=pdf.PdfDocument('docs/PS01-manual.pdf');out=Image.new('RGB',(800,855),'#ddd')
 for i,page in enumerate(a):
